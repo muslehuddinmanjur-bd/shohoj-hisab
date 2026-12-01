@@ -734,23 +734,28 @@
             signOut
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
+            import {
             getFirestore,
             doc,
             getDoc,
             setDoc,
-            updateDoc
+            updateDoc,
+            collection,
+            getDocs
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         // 1. আপনার Firebase প্রোজেক্টের কনফিগারেশন এখানে বসান
-const firebaseConfig = {
-  apiKey: "AIzaSyALLxpqLUd-T9WTHXZXLaeWBlS33qjKq_Y",
-  authDomain: "shohoj-hisab-c28fa.firebaseapp.com",
-  projectId: "shohoj-hisab-c28fa",
-  storageBucket: "shohoj-hisab-c28fa.firebasestorage.app",
-  messagingSenderId: "127416563107",
-  appId: "1:127416563107:web:a63f0c99a785db3e2b1616",
-  measurementId: "G-MKHLP1XC6V"
-};
+        const firebaseConfig = {
+            apiKey: "AIzaSyALLxpqLUd-T9WTHXZXLaeWBlS33qjKq_Y",
+            authDomain: "shohoj-hisab-c28fa.firebaseapp.com",
+            projectId: "shohoj-hisab-c28fa",
+            storageBucket: "shohoj-hisab-c28fa.firebasestorage.app",
+            messagingSenderId: "127416563107",
+            appId: "1:127416563107:web:a63f0c99a785db3e2b1616"
+        };
+
+
+
 
         // ওনার সাবস্ক্রিপশন কন্ট্রোলের জন্য নিজের একটি গোপন PIN সেট করুন
         const OWNER_PIN = "4416";
@@ -759,6 +764,53 @@ const firebaseConfig = {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+const OWNER_PHONE = "01841190881";
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+        function isOwnerAccount(user, userSubMeta) {
+            const rawPhone = userSubMeta?.phone || user?.phoneNumber || '';
+            return normalizeBdPhone(rawPhone) === OWNER_PHONE;
+        }
+
+        async function loadAllUsersForOwner() {
+            if (!isOwnerAccount(currentUser, subMeta)) {
+                return [];
+            }
+            const snap = await getDocs(collection(db, 'users'));
+            const list = [];
+            snap.forEach((docSnap) => {
+                const data = docSnap.data() || {};
+                list.push({
+                    uid: docSnap.id,
+                    shopName: data.shopName || 'নাম নেই',
+                    phone: data.phone || '',
+                    status: data.status || 'trial',
+                    expiresAt: Number(data.expiresAt) || 0
+                });
+            });
+            return list;
+        }
+
+        window.addThirtyDaysToCustomer = async function (targetUid, currentExpiresAt = 0) {
+            if (!isOwnerAccount(currentUser, subMeta)) return;
+
+            const now = Date.now();
+            const baseTime = Math.max(now, Number(currentExpiresAt) || 0);
+            const nextExpiresAt = baseTime + THIRTY_DAYS_MS;
+
+            await updateDoc(doc(db, 'users', targetUid), {
+                status: 'active',
+                expiresAt: nextExpiresAt
+            });
+        };
+
+        window.setCustomerStatus = async function (targetUid, nextStatus) {
+            if (!isOwnerAccount(currentUser, subMeta)) return;
+
+            await updateDoc(doc(db, 'users', targetUid), {
+                status: nextStatus
+            });
+        };
 
         // --- Bengali Digits & Date Helpers ---
         const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
