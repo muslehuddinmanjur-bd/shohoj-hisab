@@ -92,25 +92,21 @@
 
             <!-- Auth Form -->
             <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
-                <!-- Register-only Shop Name -->
                 <div id="register-shop-wrapper" class="hidden">
                     <label class="block text-xs font-bold text-slate-600 mb-1">দোকানের নাম *</label>
                     <input type="text" id="auth-shop-name" placeholder="যেমন: মেসার্স বিসমিল্লাহ স্টোর" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
                 </div>
 
-                <!-- Phone Input (Primary when method === 'phone', optional extra when registering with email) -->
                 <div id="phone-input-wrapper">
                     <label id="phone-label" class="block text-xs font-bold text-slate-600 mb-1">মোবাইল নম্বর (১১ ডিজিট) *</label>
                     <input type="tel" id="auth-phone" inputmode="numeric" placeholder="যেমন: 01712345678" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
                 </div>
 
-                <!-- Email Input (Primary when method === 'email', optional extra when registering with phone) -->
                 <div id="email-input-wrapper" class="hidden">
                     <label id="email-label" class="block text-xs font-bold text-slate-600 mb-1">ইমেইল ঠিকানা *</label>
                     <input type="email" id="auth-email" placeholder="যেমন: shop@example.com" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
                 </div>
 
-                <!-- Optional secondary contact during registration -->
                 <div id="register-extra-email-wrapper" class="hidden">
                     <label class="block text-xs font-bold text-slate-600 mb-1">ইমেইল ঠিকানা (ঐচ্ছিক, রিকভারির জন্য)</label>
                     <input type="email" id="auth-extra-email" placeholder="যেমন: owner@gmail.com" class="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-500">
@@ -121,7 +117,6 @@
                     <input type="tel" id="auth-extra-phone" inputmode="numeric" placeholder="যেমন: 01712345678" class="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-500">
                 </div>
 
-                <!-- Password Input -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
                     <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
@@ -158,7 +153,7 @@
                 <p><span class="font-bold text-slate-700">অ্যাকাউন্ট:</span> <span id="lock-user-contact">-</span></p>
                 <p><span class="font-bold text-slate-700">মেয়াদ শেষ:</span> <span id="lock-expiry-date">-</span></p>
                 <p class="pt-1 text-emerald-700 font-semibold">
-                    পেমেন্ট ও সাপোর্ট: বিকাশ/নগদ বা হোয়াটসঅ্যাপে যোগাযোগ করুন (আপনার নম্বর এখানে বসিয়ে দিন)।
+                    পেমেন্ট ও সাপোর্ট: বিকাশ/নগদ বা হোয়াটসঅ্যাপে যোগাযোগ করুন (01841190881)।
                 </p>
             </div>
 
@@ -214,8 +209,6 @@
 
             <!-- ==================== SCREEN 1: HOME (হোম) ==================== -->
             <section id="screen-home" class="space-y-5">
-
-                <!-- 2x2 Summary Cards -->
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-100">
                         <div class="flex items-center justify-between mb-1">
@@ -254,7 +247,6 @@
                     </div>
                 </div>
 
-                <!-- 3 Big Thumb-Friendly Quick Action Buttons -->
                 <div class="space-y-2.5">
                     <h2 class="text-sm font-bold text-slate-700 px-0.5">দ্রুত হিসাব লিখুন</h2>
                     <div class="grid grid-cols-2 gap-2.5">
@@ -275,7 +267,6 @@
                     </button>
                 </div>
 
-                <!-- Recent Transactions Feed -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between px-0.5">
                         <h2 class="text-sm font-bold text-slate-700">সাম্প্রতিক লেনদেন</h2>
@@ -411,6 +402,48 @@
                     </div>
                 </div>
 
+                <!-- Daily & Monthly Report Download Card -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
+                    <div class="border-b border-slate-100 pb-2">
+                        <h3 class="text-sm font-bold text-slate-800">দৈনিক ও মাসিক রিপোর্ট ডাউনলোড</h3>
+                        <p class="text-xs text-slate-500">নির্দিষ্ট দিন বা পুরো মাসের হিসাব Excel (CSV) অথবা PDF হিসেবে সেভ করুন</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-xs font-bold text-slate-700">রিপোর্টের ধরন</label>
+                            <select id="report-download-mode" onchange="toggleReportDownloadPicker()"
+                                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                                <option value="daily">দৈনিক রিপোর্ট (নির্দিষ্ট দিন)</option>
+                                <option value="monthly">মাসিক রিপোর্ট (পুরো মাস)</option>
+                            </select>
+                        </div>
+
+                        <div id="report-daily-picker-wrap">
+                            <label class="mb-1 block text-xs font-bold text-slate-700">তারিখ বেছে নিন</label>
+                            <input type="date" id="report-download-date"
+                                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                        </div>
+
+                        <div id="report-monthly-picker-wrap" class="hidden">
+                            <label class="mb-1 block text-xs font-bold text-slate-700">মাস বেছে নিন</label>
+                            <input type="month" id="report-download-month"
+                                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="downloadReportCSV()"
+                            class="min-h-[44px] rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                            📥 Excel / CSV ডাউনলোড
+                        </button>
+                        <button type="button" onclick="printOrSaveReportPDF()"
+                            class="min-h-[44px] rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-white hover:bg-slate-900 transition">
+                            🖨️ PDF / প্রিন্ট রিপোর্ট
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Subscription Info Card -->
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2 shadow-sm">
                     <h3 class="text-sm font-bold text-slate-700">অ্যাকাউন্ট ও সাবস্ক্রিপশন তথ্য</h3>
@@ -437,25 +470,7 @@
                     </div>
                 </div>
 
-                <!-- Owner / Admin Quick Subscription Control (PIN Protected) -->
-                <div class="bg-slate-100 p-4 rounded-2xl border border-slate-200 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-bold text-slate-700">ওনার সাবস্ক্রিপশন কন্ট্রোল</h3>
-                        <button type="button" onclick="toggleAdminPanel()" class="text-[11px] font-bold text-emerald-700 underline">
-                            খুলুন / লুকান
-                        </button>
-                    </div>
-                    <div id="admin-control-box" class="hidden space-y-2 pt-1">
-                        <input type="password" id="admin-pin-input" placeholder="ওনার PIN লিখুন" class="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl px-3 text-xs">
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" onclick="adminUpdateSubscription('add30')" class="py-2 bg-emerald-600 text-white rounded-lg text-[11px] font-bold">+৩০ দিন</button>
-                            <button type="button" onclick="adminUpdateSubscription('expired')" class="py-2 bg-amber-600 text-white rounded-lg text-[11px] font-bold">মেয়াদ শেষ</button>
-                            <button type="button" onclick="adminUpdateSubscription('blocked')" class="py-2 bg-rose-600 text-white rounded-lg text-[11px] font-bold">ব্লক করুন</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ==================== OWNER CONTROL PANEL ==================== -->
+                <!-- Owner Control Panel (Only visible for 01841190881) -->
                 <section id="owner-control-panel" class="hidden my-4 rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div>
@@ -763,7 +778,6 @@
             getDocs
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-        // 1. আপনার Firebase প্রোজেক্টের কনফিগারেশন এখানে বসান
         const firebaseConfig = {
             apiKey: "AIzaSyALLxpqLUd-T9WTHXZXLaeWBlS33qjKq_Y",
             authDomain: "shohoj-hisab-c28fa.firebaseapp.com",
@@ -773,16 +787,110 @@
             appId: "1:127416563107:web:a63f0c99a785db3e2b1616"
         };
 
-        // ওনার সাবস্ক্রিপশন কন্ট্রোলের জন্য নিজের একটি গোপন PIN সেট করুন
-        const OWNER_PIN = "4416";
         const TRIAL_DAYS = 30;
+        const OWNER_PHONE = "01841190881";
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const OWNER_PHONE = "01841190881";
-        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+        // --- Bengali Digits & Date Helpers ---
+        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+        function toBnNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return '০';
+            const formatted = Math.round(Number(num)).toLocaleString('en-IN');
+            return formatted.replace(/\d/g, d => bnDigits[d]);
+        }
+
+        function formatTaka(num) {
+            return `${toBnNumber(num)} ৳`;
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset();
+            const local = new Date(now.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+        }
+
+        function getDaysAgoISO(days) {
+            const d = new Date();
+            d.setDate(d.getDate() - days);
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+        }
+
+        function formatDisplayDate(isoStr) {
+            if (!isoStr) return '';
+            const today = getTodayISO();
+            const yesterday = getDaysAgoISO(1);
+            if (isoStr === today) return 'আজ';
+            if (isoStr === yesterday) return 'গতকাল';
+            const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            const day = toBnNumber(parseInt(parts[2], 10));
+            const month = months[parseInt(parts[1], 10) - 1] || '';
+            return `${day} ${month}`;
+        }
+
+        function formatExpiryDate(ms) {
+            if (!ms) return '-';
+            const d = new Date(Number(ms));
+            const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            return `${toBnNumber(d.getDate())} ${months[d.getMonth()]} ${toBnNumber(d.getFullYear())}`;
+        }
+
+        function getFullBengaliDateHeader() {
+            const days = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+            const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            const now = new Date();
+            return `${days[now.getDay()]}, ${toBnNumber(now.getDate())} ${months[now.getMonth()]} ${toBnNumber(now.getFullYear())}`;
+        }
+
+        // --- Phone / Email Auth Mapping ---
+        function normalizeBdPhone(raw) {
+            let digits = (raw || '').replace(/\D/g, '');
+            if (digits.startsWith('880') && digits.length === 13) {
+                digits = digits.slice(2);
+            }
+            return digits;
+        }
+
+        function phoneToAuthEmail(phone11) {
+            return `u${phone11}@shohojhisab.local`;
+        }
+
+        // --- App State ---
+        let currentUser = null;
+        let subMeta = {
+            status: 'trial',
+            expiresAt: Date.now() + TRIAL_DAYS * 86400000,
+            phone: '',
+            email: ''
+        };
+
+        let appState = {
+            shopName: 'মেসার্স বিসমিল্লাহ স্টোর',
+            customers: [],
+            transactions: []
+        };
+
+        let uiState = {
+            authMode: 'login',
+            loginMethod: 'phone',
+            activeTab: 'home',
+            customerFilter: 'all',
+            expenseFilter: 'সব',
+            reportPeriod: 'today',
+            cashMode: 'sale',
+            isInlineNewCust: false
+        };
+
+        // --- Owner Control Functions ---
         function isOwnerAccount(user, userSubMeta) {
             const rawPhone = userSubMeta?.phone || user?.phoneNumber || '';
             return normalizeBdPhone(rawPhone) === OWNER_PHONE;
@@ -796,9 +904,10 @@
             const list = [];
             snap.forEach((docSnap) => {
                 const data = docSnap.data() || {};
+                const ledgerShop = data.ledger?.shopName;
                 list.push({
                     uid: docSnap.id,
-                    shopName: data.shopName || data.ledger?.shopName || 'নাম নেই',
+                    shopName: data.shopName || ledgerShop || 'নাম নেই',
                     phone: data.phone || '',
                     status: data.status || 'trial',
                     expiresAt: Number(data.expiresAt) || 0
@@ -935,99 +1044,205 @@
             }
         };
 
-        // --- Bengali Digits & Date Helpers ---
-        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-
-        function toBnNumber(num) {
-            if (num === null || num === undefined || isNaN(num)) return '০';
-            const formatted = Math.round(Number(num)).toLocaleString('en-IN');
-            return formatted.replace(/\d/g, d => bnDigits[d]);
-        }
-
-        function formatTaka(num) {
-            return `${toBnNumber(num)} ৳`;
-        }
-
-        function getTodayISO() {
-            const now = new Date();
-            const offset = now.getTimezoneOffset();
-            const local = new Date(now.getTime() - (offset * 60 * 1000));
-            return local.toISOString().split('T')[0];
-        }
-
-        function getDaysAgoISO(days) {
-            const d = new Date();
-            d.setDate(d.getDate() - days);
-            const offset = d.getTimezoneOffset();
-            const local = new Date(d.getTime() - (offset * 60 * 1000));
-            return local.toISOString().split('T')[0];
-        }
-
-        function formatDisplayDate(isoStr) {
-            if (!isoStr) return '';
+        // --- Daily & Monthly Report Download (CSV & PDF/Print) ---
+        function initReportDownloadInputs() {
             const today = getTodayISO();
-            const yesterday = getDaysAgoISO(1);
-            if (isoStr === today) return 'আজ';
-            if (isoStr === yesterday) return 'গতকাল';
-            const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
-            const parts = isoStr.split('-');
-            if (parts.length !== 3) return isoStr;
-            const day = toBnNumber(parseInt(parts[2], 10));
-            const month = months[parseInt(parts[1], 10) - 1] || '';
-            return `${day} ${month}`;
+            const dateInput = document.getElementById('report-download-date');
+            const monthInput = document.getElementById('report-download-month');
+            if (dateInput && !dateInput.value) dateInput.value = today;
+            if (monthInput && !monthInput.value) monthInput.value = today.slice(0, 7);
         }
 
-        function formatExpiryDate(ms) {
-            if (!ms) return '-';
-            const d = new Date(Number(ms));
-            const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
-            return `${toBnNumber(d.getDate())} ${months[d.getMonth()]} ${toBnNumber(d.getFullYear())}`;
-        }
-
-        function getFullBengaliDateHeader() {
-            const days = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
-            const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
-            const now = new Date();
-            return `${days[now.getDay()]}, ${toBnNumber(now.getDate())} ${months[now.getMonth()]} ${toBnNumber(now.getFullYear())}`;
-        }
-
-        // --- Phone / Email Auth Mapping ---
-        function normalizeBdPhone(raw) {
-            let digits = (raw || '').replace(/\D/g, '');
-            if (digits.startsWith('880') && digits.length === 13) {
-                digits = digits.slice(2);
+        window.toggleReportDownloadPicker = function () {
+            const mode = document.getElementById('report-download-mode')?.value || 'daily';
+            const dailyWrap = document.getElementById('report-daily-picker-wrap');
+            const monthlyWrap = document.getElementById('report-monthly-picker-wrap');
+            if (mode === 'monthly') {
+                dailyWrap?.classList.add('hidden');
+                monthlyWrap?.classList.remove('hidden');
+            } else {
+                monthlyWrap?.classList.add('hidden');
+                dailyWrap?.classList.remove('hidden');
             }
-            return digits;
-        }
-
-        function phoneToAuthEmail(phone11) {
-            return `u${phone11}@shohojhisab.local`;
-        }
-
-        // --- App State ---
-        let currentUser = null;
-        let subMeta = {
-            status: 'trial', // 'trial' | 'active' | 'expired' | 'blocked'
-            expiresAt: Date.now() + TRIAL_DAYS * 86400000,
-            phone: '',
-            email: ''
         };
 
-        let appState = {
-            shopName: 'মেসার্স বিসমিল্লাহ স্টোর',
-            customers: [],
-            transactions: []
+        function getFilteredReportData() {
+            initReportDownloadInputs();
+            const mode = document.getElementById('report-download-mode')?.value || 'daily';
+            const selectedDate = document.getElementById('report-download-date')?.value || getTodayISO();
+            const selectedMonth = document.getElementById('report-download-month')?.value || getTodayISO().slice(0, 7);
+
+            const customerMap = {};
+            (appState.customers || []).forEach(c => {
+                customerMap[c.id] = c.name;
+            });
+
+            const filtered = (appState.transactions || [])
+                .filter(t => {
+                    if (!t.date) return false;
+                    return mode === 'monthly'
+                        ? t.date.startsWith(selectedMonth)
+                        : t.date === selectedDate;
+                })
+                .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+            let totalCashSale = 0;
+            let totalBaki = 0;
+            let totalJoma = 0;
+            let totalExpense = 0;
+
+            const rows = filtered.map(t => {
+                const amt = Number(t.amount) || 0;
+                let typeLabel = '';
+                let partyOrCat = '-';
+
+                if (t.type === 'cash_sale') {
+                    typeLabel = 'নগদ বিক্রি';
+                    totalCashSale += amt;
+                } else if (t.type === 'baki') {
+                    typeLabel = 'নতুন বাকি';
+                    totalBaki += amt;
+                    partyOrCat = customerMap[t.customerId] || 'কাস্টমার';
+                } else if (t.type === 'joma') {
+                    typeLabel = 'বাকি জমা';
+                    totalJoma += amt;
+                    partyOrCat = customerMap[t.customerId] || 'কাস্টমার';
+                } else if (t.type === 'expense') {
+                    typeLabel = 'খরচ';
+                    totalExpense += amt;
+                    partyOrCat = t.category || 'সাধারণ খরচ';
+                }
+
+                return {
+                    date: t.date,
+                    typeLabel,
+                    partyOrCat,
+                    note: t.note || '',
+                    amount: amt
+                };
+            });
+
+            const periodLabel = mode === 'monthly' ? `মাস: ${selectedMonth}` : `তারিখ: ${selectedDate}`;
+            const fileSlug = mode === 'monthly' ? `monthly-report-${selectedMonth}` : `daily-report-${selectedDate}`;
+            const netCash = (totalCashSale + totalJoma) - totalExpense;
+
+            return {
+                shopName: appState.shopName || 'সহজ হিসাব',
+                periodLabel,
+                fileSlug,
+                rows,
+                summary: { totalCashSale, totalBaki, totalJoma, totalExpense, netCash }
+            };
+        }
+
+        window.downloadReportCSV = function () {
+            const report = getFilteredReportData();
+            if (!report.rows.length) {
+                showToast('নির্বাচিত দিন বা মাসে কোনো লেনদেন পাওয়া যায়নি');
+                return;
+            }
+
+            const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+            const lines = [
+                [escapeCsv(report.shopName), escapeCsv(report.periodLabel)].join(','),
+                '',
+                ['তারিখ', 'ধরন', 'কাস্টমার / খাত', 'বিবরণ', 'টাকা'].map(escapeCsv).join(',')
+            ];
+
+            report.rows.forEach(r => {
+                lines.push([r.date, r.typeLabel, r.partyOrCat, r.note, r.amount].map(escapeCsv).join(','));
+            });
+
+            lines.push('');
+            lines.push(['মোট নগদ বিক্রি', report.summary.totalCashSale].map(escapeCsv).join(','));
+            lines.push(['মোট নতুন বাকি', report.summary.totalBaki].map(escapeCsv).join(','));
+            lines.push(['মোট বাকি জমা', report.summary.totalJoma].map(escapeCsv).join(','));
+            lines.push(['মোট খরচ', report.summary.totalExpense].map(escapeCsv).join(','));
+            lines.push(['নিট নগদ হাতে', report.summary.netCash].map(escapeCsv).join(','));
+
+            const csvContent = '\uFEFF' + lines.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${report.fileSlug}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('CSV রিপোর্ট ডাউনলোড হয়েছে');
         };
 
-        let uiState = {
-            authMode: 'login',       // 'login' | 'register'
-            loginMethod: 'phone',    // 'phone' | 'email'
-            activeTab: 'home',
-            customerFilter: 'all',
-            expenseFilter: 'সব',
-            reportPeriod: 'today',
-            cashMode: 'sale',
-            isInlineNewCust: false
+        window.printOrSaveReportPDF = function () {
+            const report = getFilteredReportData();
+            if (!report.rows.length) {
+                showToast('নির্বাচিত দিন বা মাসে কোনো লেনদেন পাওয়া যায়নি');
+                return;
+            }
+
+            const win = window.open('', '_blank', 'width=850,height=700');
+            if (!win) {
+                showToast('পপ-আপ ব্লক করা থাকলে অনুগ্রহ করে অনুমতি দিন');
+                return;
+            }
+
+            const tableRows = report.rows.map(r => `
+                <tr>
+                    <td>${r.date}</td>
+                    <td>${r.typeLabel}</td>
+                    <td>${r.partyOrCat}</td>
+                    <td>${r.note || '-'}</td>
+                    <td style="text-align:right;font-weight:bold;">${r.amount.toLocaleString('en-IN')} ৳</td>
+                </tr>
+            `).join('');
+
+            win.document.write(`
+                <!DOCTYPE html>
+                <html lang="bn">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${report.shopName} - রিপোর্ট</title>
+                    <style>
+                        body { font-family: sans-serif; padding: 24px; color: #1e293b; }
+                        h2 { margin: 0 0 4px; color: #065f46; }
+                        p { margin: 0 0 16px; color: #475569; font-size: 13px; }
+                        .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+                        .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
+                        .box small { display: block; color: #64748b; font-size: 11px; }
+                        .box strong { font-size: 15px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+                        th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+                        th { background: #f1f5f9; }
+                    </style>
+                </head>
+                <body>
+                    <h2>${report.shopName}</h2>
+                    <p>${report.periodLabel} • নিট নগদ হাতে: ${report.summary.netCash.toLocaleString('en-IN')} ৳</p>
+                    <div class="summary">
+                        <div class="box"><small>নগদ বিক্রি</small><strong>${report.summary.totalCashSale.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>নতুন বাকি</small><strong>${report.summary.totalBaki.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>বাকি জমা</small><strong>${report.summary.totalJoma.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>মোট খরচ</small><strong>${report.summary.totalExpense.toLocaleString('en-IN')} ৳</strong></div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th>
+                                <th>ধরন</th>
+                                <th>কাস্টমার / খাত</th>
+                                <th>বিবরণ</th>
+                                <th style="text-align:right;">টাকা</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                    <script>window.onload = function() { window.print(); };<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
         };
 
         function getSampleData(shopName = 'মেসার্স বিসমিল্লাহ স্টোর') {
@@ -1176,6 +1391,7 @@
                     const initialLedger = getSampleData(shopNameInput);
 
                     await setDoc(doc(db, 'users', cred.user.uid), {
+                        shopName: shopNameInput,
                         phone: savedPhone,
                         email: savedEmail,
                         authEmail,
@@ -1225,6 +1441,7 @@
                 const now = Date.now();
                 const defaultData = getSampleData();
                 await setDoc(userRef, {
+                    shopName: defaultData.shopName,
                     phone: '',
                     email: currentUser.email || '',
                     status: 'trial',
@@ -1241,7 +1458,10 @@
                 };
             } else {
                 const data = snap.data();
-                appState = data.ledger || getSampleData();
+                appState = data.ledger || getSampleData(data.shopName || 'মেসার্স বিসমিল্লাহ স্টোর');
+                if (data.shopName && !appState.shopName) {
+                    appState.shopName = data.shopName;
+                }
                 subMeta = {
                     status: data.status || 'trial',
                     expiresAt: data.expiresAt || (Date.now() + TRIAL_DAYS * 86400000),
@@ -1254,6 +1474,7 @@
         }
 
         function isSubscriptionExpired() {
+            if (isOwnerAccount(currentUser, subMeta)) return false;
             if (subMeta.status === 'blocked') return true;
             if (subMeta.status === 'expired') return true;
             if (Date.now() > Number(subMeta.expiresAt || 0)) return true;
@@ -1290,6 +1511,7 @@
             authEl.classList.add('hidden');
             lockEl.classList.add('hidden');
             appEl.classList.remove('hidden');
+            initReportDownloadInputs();
             renderAll();
             if (typeof refreshOwnerUsersList === 'function') {
                 refreshOwnerUsersList();
@@ -1310,6 +1532,7 @@
             }
             try {
                 await updateDoc(doc(db, 'users', currentUser.uid), {
+                    shopName: appState.shopName,
                     ledger: appState
                 });
             } catch (err) {
@@ -1317,51 +1540,6 @@
                 showToast('ক্লাউডে সেভ করতে সমস্যা হচ্ছে');
             }
         }
-
-        // --- Owner Admin Controls ---
-        window.toggleAdminPanel = function () {
-            document.getElementById('admin-control-box').classList.toggle('hidden');
-        };
-
-        window.adminUpdateSubscription = async function (action) {
-            if (!currentUser) return;
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin !== OWNER_PIN) {
-                showToast('ভুল ওনার PIN!');
-                return;
-            }
-
-            const userRef = doc(db, 'users', currentUser.uid);
-            const now = Date.now();
-
-            if (action === 'add30') {
-                const baseTime = Math.max(now, Number(subMeta.expiresAt || now));
-                const nextExpiry = baseTime + 30 * 86400000;
-                await updateDoc(userRef, {
-                    status: 'active',
-                    expiresAt: nextExpiry
-                });
-                subMeta.status = 'active';
-                subMeta.expiresAt = nextExpiry;
-                showToast('আরও ৩০ দিন মেয়াদ যুক্ত হয়েছে');
-            } else if (action === 'expired') {
-                await updateDoc(userRef, {
-                    status: 'expired',
-                    expiresAt: now - 1000
-                });
-                subMeta.status = 'expired';
-                subMeta.expiresAt = now - 1000;
-                showToast('সাবস্ক্রিপশন মেয়াদ শেষ করা হয়েছে');
-            } else if (action === 'blocked') {
-                await updateDoc(userRef, {
-                    status: 'blocked'
-                });
-                subMeta.status = 'blocked';
-                showToast('অ্যাকাউন্ট ব্লক করা হয়েছে');
-            }
-
-            evaluateAccessScreen();
-        };
 
         // --- Ledger Calculations ---
         function getCustomerBalance(customerId) {
@@ -2184,10 +2362,6 @@
                 evaluateAccessScreen();
             }
         });
-
-        if (typeof refreshOwnerUsersList === 'function') {
-            refreshOwnerUsersList();
-        }
     </script>
 </body>
 </html>
