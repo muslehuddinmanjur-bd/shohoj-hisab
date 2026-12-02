@@ -39,104 +39,124 @@
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
+        @keyframes popCenter {
+            from { transform: scale(0.96); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
         .animate-slide-up {
-            animation: slideUp 0.25s ease-out forwards;
+            animation: slideUp 0.22s ease-out forwards;
+        }
+        @media (min-width: 768px) {
+            .animate-slide-up {
+                animation: popCenter 0.18s ease-out forwards;
+            }
+            /* Force Full Desktop Width on PC */
+            #app-shell {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-200 text-slate-800 antialiased selection:bg-emerald-200">
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-emerald-200">
 
     <!-- ==================== AUTH SCREEN (লগইন ও রেজিস্ট্রেশন) ==================== -->
-    <div id="auth-screen" class="max-w-[480px] mx-auto min-h-screen bg-slate-50 shadow-2xl flex flex-col justify-between p-5 border-x border-slate-200">
-        <div class="space-y-5 pt-2">
+    <div id="auth-screen" class="w-full max-w-[480px] md:max-w-4xl mx-auto min-h-screen md:min-h-0 md:my-10 md:rounded-3xl bg-slate-50 shadow-2xl flex flex-col justify-between p-5 md:p-10 border border-slate-200">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
             <!-- Brand Banner -->
-            <div class="bg-emerald-700 text-white p-5 rounded-3xl shadow-md">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center border border-white/20 text-2xl">
-                            📒
-                        </div>
-                        <div>
-                            <h1 class="text-xl font-bold leading-tight">সহজ হিসাব</h1>
-                            <p class="text-xs text-emerald-100">দোকান, নগদ, খরচ ও বাকির ডিজিটাল খাতা</p>
-                        </div>
-                    </div>
-                    <span class="text-[11px] font-bold bg-emerald-900/70 text-emerald-100 px-2.5 py-1 rounded-full border border-emerald-400/30">
+            <div class="md:col-span-5 bg-emerald-700 text-white p-6 md:p-8 rounded-3xl shadow-md space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center border border-white/20 text-3xl">
+                    📒
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold leading-tight">সহজ হিসাব</h1>
+                    <p class="text-xs md:text-sm text-emerald-100 mt-1">দোকান, নগদ, খরচ ও বাকির ডিজিটাল খাতা</p>
+                </div>
+                <div class="pt-1">
+                    <span class="inline-block text-xs font-bold bg-emerald-900/70 text-emerald-100 px-3.5 py-1.5 rounded-full border border-emerald-400/30">
                         ৩০ দিন ফ্রি ট্রায়াল
                     </span>
                 </div>
+                <p class="hidden md:block text-xs text-emerald-100/90 leading-relaxed pt-2">
+                    মোবাইল এবং কম্পিউটার—যেকোনো ডিভাইস থেকে লগইন করে আপনার দোকানের প্রতিদিনের বিক্রি, খরচ ও কাস্টমারের বাকি হিসাব নিরাপদে রাখুন।
+                </p>
             </div>
 
-            <!-- Login / Register Mode Switcher -->
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
-                <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl text-xs font-bold bg-white text-emerald-800 shadow-sm transition">
-                    লগইন করুন
-                </button>
-                <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">
-                    নতুন অ্যাকাউন্ট খুলুন
-                </button>
-            </div>
-
-            <!-- Method Switcher: Mobile vs Email -->
-            <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-slate-600">লগইন মাধ্যম বেছে নিন</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="method-btn-phone" onclick="switchLoginMethod('phone')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
-                        📱 মোবাইল নম্বর
+            <!-- Form Side -->
+            <div class="md:col-span-7 space-y-4">
+                <!-- Login / Register Mode Switcher -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
+                    <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl text-xs md:text-sm font-bold bg-white text-emerald-800 shadow-sm transition">
+                        লগইন করুন
                     </button>
-                    <button type="button" id="method-btn-email" onclick="switchLoginMethod('email')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 transition">
-                        ✉️ ইমেইল ঠিকানা
+                    <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 transition">
+                        নতুন অ্যাকাউন্ট খুলুন
                     </button>
                 </div>
+
+                <!-- Method Switcher: Mobile vs Email -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-600">লগইন মাধ্যম বেছে নিন</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="method-btn-phone" onclick="switchLoginMethod('phone')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+                            📱 মোবাইল নম্বর
+                        </button>
+                        <button type="button" id="method-btn-email" onclick="switchLoginMethod('email')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 transition">
+                            ✉️ ইমেইল ঠিকানা
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Auth Form -->
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="bg-white p-4 md:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
+                    <div id="register-shop-wrapper" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">দোকানের নাম *</label>
+                        <input type="text" id="auth-shop-name" placeholder="যেমন: মেসার্স বিসমিল্লাহ স্টোর" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div id="phone-input-wrapper">
+                        <label id="phone-label" class="block text-xs font-bold text-slate-600 mb-1">মোবাইল নম্বর (১১ ডিজিট) *</label>
+                        <input type="tel" id="auth-phone" inputmode="numeric" placeholder="যেমন: 01712345678" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div id="email-input-wrapper" class="hidden">
+                        <label id="email-label" class="block text-xs font-bold text-slate-600 mb-1">ইমেইল ঠিকানা *</label>
+                        <input type="email" id="auth-email" placeholder="যেমন: shop@example.com" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
+                        <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div id="register-extra-email-wrapper" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ইমেইল ঠিকানা (ঐচ্ছিক, রিকভারির জন্য)</label>
+                        <input type="email" id="auth-extra-email" placeholder="যেমন: owner@gmail.com" class="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div id="register-extra-phone-wrapper" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">মোবাইল নম্বর (ঐচ্ছিক)</label>
+                        <input type="tel" id="auth-extra-phone" inputmode="numeric" placeholder="যেমন: 01712345678" class="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <p id="auth-error-msg" class="text-xs font-semibold text-rose-600 hidden"></p>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full min-h-[50px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold rounded-2xl text-sm shadow-md shadow-emerald-200 transition">
+                        লগইন করুন
+                    </button>
+                </form>
             </div>
-
-            <!-- Auth Form -->
-            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
-                <div id="register-shop-wrapper" class="hidden">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">দোকানের নাম *</label>
-                    <input type="text" id="auth-shop-name" placeholder="যেমন: মেসার্স বিসমিল্লাহ স্টোর" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div id="phone-input-wrapper">
-                    <label id="phone-label" class="block text-xs font-bold text-slate-600 mb-1">মোবাইল নম্বর (১১ ডিজিট) *</label>
-                    <input type="tel" id="auth-phone" inputmode="numeric" placeholder="যেমন: 01712345678" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div id="email-input-wrapper" class="hidden">
-                    <label id="email-label" class="block text-xs font-bold text-slate-600 mb-1">ইমেইল ঠিকানা *</label>
-                    <input type="email" id="auth-email" placeholder="যেমন: shop@example.com" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div id="register-extra-email-wrapper" class="hidden">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">ইমেইল ঠিকানা (ঐচ্ছিক, রিকভারির জন্য)</label>
-                    <input type="email" id="auth-extra-email" placeholder="যেমন: owner@gmail.com" class="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div id="register-extra-phone-wrapper" class="hidden">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">মোবাইল নম্বর (ঐচ্ছিক)</label>
-                    <input type="tel" id="auth-extra-phone" inputmode="numeric" placeholder="যেমন: 01712345678" class="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label>
-                    <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <p id="auth-error-msg" class="text-xs font-semibold text-rose-600 hidden"></p>
-
-                <button type="submit" id="auth-submit-btn" class="w-full min-h-[50px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold rounded-2xl text-sm shadow-md shadow-emerald-200 transition">
-                    লগইন করুন
-                </button>
-            </form>
         </div>
 
-        <footer class="text-center text-[11px] text-slate-400 pt-4">
+        <footer class="text-center text-[11px] text-slate-400 pt-6">
             আপনার হিসাব ক্লাউডে নিরাপদে সংরক্ষিত থাকে • সহজ হিসাব
         </footer>
     </div>
 
     <!-- ==================== SUBSCRIPTION LOCK SCREEN (মেয়াদ শেষ / লক) ==================== -->
-    <div id="subscription-lock-screen" class="hidden max-w-[480px] mx-auto min-h-screen bg-slate-50 shadow-2xl flex flex-col justify-center p-5 border-x border-slate-200">
+    <div id="subscription-lock-screen" class="hidden w-full max-w-[480px] md:max-w-xl mx-auto min-h-screen md:min-h-0 md:my-12 md:rounded-3xl bg-slate-50 shadow-2xl flex flex-col justify-center p-5 md:p-8 border border-slate-200">
         <div class="bg-white p-6 rounded-3xl border border-rose-200 shadow-lg text-center space-y-4">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl">
                 🔒
@@ -157,7 +177,7 @@
                 </p>
             </div>
 
-            <div class="space-y-2.5 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <button onclick="refreshSubscriptionStatus()" class="w-full min-h-[46px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition">
                     🔄 পেমেন্ট হয়েছে — স্ট্যাটাস যাচাই করুন
                 </button>
@@ -168,333 +188,426 @@
         </div>
     </div>
 
-    <!-- ==================== MAIN APP CONTAINER ==================== -->
-    <div id="app-shell" class="hidden max-w-[480px] mx-auto min-h-screen bg-slate-50 shadow-2xl relative flex flex-col pb-24 border-x border-slate-200">
+    <!-- ==================== MAIN APP CONTAINER (FULL RESPONSIVE PC + MOBILE) ==================== -->
+    <div id="app-shell" class="hidden w-full max-w-[480px] md:max-w-full mx-auto min-h-screen bg-slate-50 relative flex flex-col md:flex-row pb-24 md:pb-0">
 
-        <!-- Top Header -->
-        <header class="bg-emerald-700 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-md sticky top-0 z-20">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-sm border border-white/20 shrink-0">
-                        <svg class="w-6 h-6 text-emerald-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
+        <!-- DESKTOP LEFT SIDEBAR (Only visible on PC / md and up) -->
+        <aside class="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 md:left-0 bg-emerald-900 text-white z-30 shadow-xl">
+            <!-- Brand Header in Sidebar -->
+            <div class="p-5 border-b border-emerald-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center border border-white/20 shrink-0 text-xl">
+                        📒
                     </div>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <h1 id="shop-name-display" class="text-lg font-bold tracking-tight leading-tight truncate">মেসার্স বিসমিল্লাহ স্টোর</h1>
-                            <button onclick="openEditShopModal()" title="দোকানের নাম পরিবর্তন" class="p-1 rounded-lg hover:bg-white/15 active:scale-95 transition shrink-0">
-                                <svg class="w-3.5 h-3.5 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                                </svg>
-                            </button>
-                        </div>
-                        <p id="today-date-display" class="text-xs text-emerald-100/90 font-medium truncate">আজকের তারিখ লোড হচ্ছে...</p>
+                        <span class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider block">সহজ হিসাব</span>
+                        <h2 id="desk-shop-name-display" class="text-base font-bold leading-snug truncate">মেসার্স বিসমিল্লাহ স্টোর</h2>
                     </div>
                 </div>
+                <button onclick="openEditShopModal()" class="mt-3 w-full py-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-emerald-100 font-medium flex items-center justify-center gap-1.5 transition">
+                    <span>✏️</span> দোকানের নাম পরিবর্তন
+                </button>
+            </div>
 
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <span id="sub-badge" class="text-[10px] font-bold bg-emerald-800/90 text-emerald-100 px-2 py-1 rounded-full border border-emerald-500/30">
-                        ট্রায়াল
-                    </span>
-                    <button onclick="handleLogout()" title="লগ আউট" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-full transition">
-                        বের হন
+            <!-- Sidebar Navigation Links -->
+            <nav class="flex-1 p-4 space-y-1.5">
+                <button onclick="switchTab('home')" id="desk-nav-home" class="desk-nav-btn w-full py-3 px-4 rounded-xl text-sm font-bold bg-white text-emerald-900 shadow-sm flex items-center gap-3 transition">
+                    <span class="text-lg">🏠</span>
+                    <span>হোম ড্যাশবোর্ড</span>
+                </button>
+                <button onclick="switchTab('customers')" id="desk-nav-customers" class="desk-nav-btn w-full py-3 px-4 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 flex items-center gap-3 transition">
+                    <span class="text-lg">👥</span>
+                    <span>কাস্টমার ও বাকি</span>
+                </button>
+                <button onclick="switchTab('expenses')" id="desk-nav-expenses" class="desk-nav-btn w-full py-3 px-4 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 flex items-center gap-3 transition">
+                    <span class="text-lg">🧾</span>
+                    <span>খরচের খাতা</span>
+                </button>
+                <button onclick="switchTab('reports')" id="desk-nav-reports" class="desk-nav-btn w-full py-3 px-4 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 flex items-center gap-3 transition">
+                    <span class="text-lg">📊</span>
+                    <span>রিপোর্ট ও সেটিংস</span>
+                </button>
+
+                <div class="pt-4 mt-4 border-t border-emerald-800/80 space-y-2">
+                    <p class="text-[11px] font-bold text-emerald-300 px-2 uppercase">দ্রুত এন্ট্রি</p>
+                    <button onclick="openBakiModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">
+                        <span>+</span> বাকি দিন
+                    </button>
+                    <button onclick="openCashModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">
+                        <span>+</span> নগদ / জমা
+                    </button>
+                    <button onclick="openExpenseModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-2 transition shadow-sm">
+                        <span>+</span> খরচ লিখুন
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-emerald-800/80 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-emerald-200">স্ট্যাটাস:</span>
+                    <span id="desk-sub-badge" class="font-bold bg-emerald-800 text-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-600/40">সক্রিয়</span>
+                </div>
+                <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-rose-600/80 text-white text-xs font-bold transition">
+                    লগ আউট (বের হন)
+                </button>
+            </div>
+        </aside>
+
+        <!-- RIGHT SIDE CONTENT WRAPPER (Full width on mobile, offset by sidebar on PC) -->
+        <div class="flex-1 flex flex-col md:pl-64 lg:pl-72 min-w-0">
+
+            <!-- MOBILE Top Header (Hidden on PC) -->
+            <header class="md:hidden bg-emerald-700 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-md sticky top-0 z-20">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-sm border border-white/20 shrink-0">
+                            <svg class="w-6 h-6 text-emerald-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h1 id="shop-name-display" class="text-lg font-bold tracking-tight leading-tight truncate">মেসার্স বিসমিল্লাহ স্টোর</h1>
+                                <button onclick="openEditShopModal()" title="দোকানের নাম পরিবর্তন" class="p-1 rounded-lg hover:bg-white/15 active:scale-95 transition shrink-0">
+                                    <svg class="w-3.5 h-3.5 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p id="today-date-display" class="text-xs text-emerald-100/90 font-medium truncate">আজকের তারিখ লোড হচ্ছে...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span id="sub-badge" class="text-[10px] font-bold bg-emerald-800/90 text-emerald-100 px-2 py-1 rounded-full border border-emerald-500/30">
+                            ট্রায়াল
+                        </span>
+                        <button onclick="handleLogout()" title="লগ আউট" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-full transition">
+                            বের হন
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DESKTOP Top Bar (Visible only on PC) -->
+            <div class="hidden md:flex items-center justify-between bg-white border-b border-slate-200 px-8 py-4 sticky top-0 z-20">
+                <div>
+                    <h1 id="desk-page-title" class="text-xl font-bold text-slate-800">হোম ড্যাশবোর্ড</h1>
+                    <p id="desk-today-date-display" class="text-xs text-slate-500 font-medium">আজকের তারিখ লোড হচ্ছে...</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="openBakiModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+                        + বাকি দিন
+                    </button>
+                    <button onclick="openCashModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                        + নগদ / জমা
+                    </button>
+                    <button onclick="openExpenseModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+                        + খরচ লিখুন
                     </button>
                 </div>
             </div>
-        </header>
 
-        <!-- Main Content Area -->
-        <main class="flex-1 px-4 pt-4 space-y-5">
+            <!-- Main Content Area -->
+            <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 pt-4 md:pt-6 pb-6 space-y-5 md:space-y-6">
 
-            <!-- ==================== SCREEN 1: HOME (হোম) ==================== -->
-            <section id="screen-home" class="space-y-5">
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-100">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-semibold text-slate-500">আজকের নগদ/জমা</span>
-                            <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">↓</span>
-                        </div>
-                        <p id="home-today-cash" class="text-xl font-bold text-emerald-700">০ ৳</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">বিক্রি ও বাকি আদায়</p>
-                    </div>
-
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-rose-100">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-semibold text-slate-500">আজকের বাকি</span>
-                            <span class="w-6 h-6 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">↑</span>
-                        </div>
-                        <p id="home-today-baki" class="text-xl font-bold text-rose-600">০ ৳</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">আজ বাকিতে বিক্রি</p>
-                    </div>
-
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-amber-100">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-semibold text-slate-500">আজকের খরচ</span>
-                            <span class="w-6 h-6 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold">−</span>
-                        </div>
-                        <p id="home-today-expense" class="text-xl font-bold text-amber-600">০ ৳</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">দোকান ও মাল কেনা</p>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-3.5 rounded-2xl shadow-sm text-white">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-medium text-slate-300">মোট বাকি পাওনা</span>
-                            <span class="w-6 h-6 rounded-full bg-white/10 text-amber-300 flex items-center justify-center text-xs">৳</span>
-                        </div>
-                        <p id="home-total-due" class="text-xl font-bold text-white">০ ৳</p>
-                        <p id="home-due-customers-count" class="text-[11px] text-slate-300 mt-0.5">০ জন কাস্টমারের কাছে</p>
-                    </div>
-                </div>
-
-                <div class="space-y-2.5">
-                    <h2 class="text-sm font-bold text-slate-700 px-0.5">দ্রুত হিসাব লিখুন</h2>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button onclick="openBakiModal()" class="min-h-[56px] bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-rose-200 flex items-center justify-center gap-2 transition">
-                            <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                            <span class="text-base font-bold">বাকি দিন</span>
-                        </button>
-
-                        <button onclick="openCashModal()" class="min-h-[56px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-emerald-200 flex items-center justify-center gap-2 transition">
-                            <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                            <span class="text-base font-bold">নগদ / জমা</span>
-                        </button>
-                    </div>
-
-                    <button onclick="openExpenseModal()" class="w-full min-h-[52px] bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white rounded-2xl p-3 shadow-sm shadow-amber-200 flex items-center justify-center gap-2 transition">
-                        <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                        <span class="text-base font-bold">খরচ লিখুন</span>
-                    </button>
-                </div>
-
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between px-0.5">
-                        <h2 class="text-sm font-bold text-slate-700">সাম্প্রতিক লেনদেন</h2>
-                        <span class="text-xs text-slate-500 font-medium">সর্বশেষ ১০টি</span>
-                    </div>
-                    <div id="recent-transactions-list" class="space-y-2"></div>
-                </div>
-            </section>
-
-            <!-- ==================== SCREEN 2: CUSTOMERS ==================== -->
-            <section id="screen-customers" class="hidden space-y-4">
-                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-500 font-medium">সর্বমোট বাকি পাওনা</p>
-                        <p id="cust-screen-total-due" class="text-xl font-bold text-rose-600">০ ৳</p>
-                    </div>
-                    <button onclick="openNewCustomerModal()" class="min-h-[44px] bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-sm flex items-center gap-1.5 transition">
-                        <span class="text-lg leading-none">+</span> নতুন কাস্টমার
-                    </button>
-                </div>
-
-                <div class="relative">
-                    <input type="text" id="customer-search-input" oninput="renderCustomers()" placeholder="কাস্টমারের নাম বা মোবাইল নম্বর লিখুন..." class="w-full min-h-[48px] bg-white pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 shadow-sm">
-                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button onclick="setCustomerFilter('all')" id="cust-filter-all" class="cust-filter-btn flex-1 min-h-[40px] rounded-xl text-xs font-bold bg-slate-800 text-white transition">
-                        সবাই (<span id="count-cust-all">০</span>)
-                    </button>
-                    <button onclick="setCustomerFilter('due')" id="cust-filter-due" class="cust-filter-btn flex-1 min-h-[40px] rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">
-                        বাকি আছে (<span id="count-cust-due">০</span>)
-                    </button>
-                    <button onclick="setCustomerFilter('paid')" id="cust-filter-paid" class="cust-filter-btn flex-1 min-h-[40px] rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">
-                        পরিশোধিত (<span id="count-cust-paid">০</span>)
-                    </button>
-                </div>
-
-                <div id="customers-list-container" class="space-y-2.5"></div>
-            </section>
-
-            <!-- ==================== SCREEN 3: EXPENSES ==================== -->
-            <section id="screen-expenses" class="hidden space-y-4">
-                <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-amber-100 font-medium">আজকের মোট খরচ</p>
-                        <p id="exp-today-total" class="text-2xl font-bold">০ ৳</p>
-                        <p class="text-xs text-amber-100 mt-1">এই মাসের মোট: <span id="exp-month-total" class="font-bold">০ ৳</span></p>
-                    </div>
-                    <button onclick="openExpenseModal()" class="min-h-[48px] bg-white text-amber-700 hover:bg-amber-50 active:scale-95 px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm transition">
-                        + নতুন খরচ
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                    <button onclick="setExpenseFilter('সব')" class="exp-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white" data-cat="সব">সব</button>
-                    <button onclick="setExpenseFilter('মাল কেনা')" class="exp-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="মাল কেনা">মাল কেনা</button>
-                    <button onclick="setExpenseFilter('যাতায়াত/ভ্যান')" class="exp-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="যাতায়াত/ভ্যান">যাতায়াত/ভ্যান</button>
-                    <button onclick="setExpenseFilter('দোকান খরচ')" class="exp-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="দোকান খরচ">দোকান খরচ</button>
-                    <button onclick="setExpenseFilter('অন্যান্য')" class="exp-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="অন্যান্য">অন্যান্য</button>
-                </div>
-
-                <div id="expenses-list-container" class="space-y-2"></div>
-            </section>
-
-            <!-- ==================== SCREEN 4: REPORTS & SUBSCRIPTION ==================== -->
-            <section id="screen-reports" class="hidden space-y-4">
-                <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-4 gap-1 shadow-sm">
-                    <button onclick="setReportPeriod('today')" id="rep-btn-today" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">আজ</button>
-                    <button onclick="setReportPeriod('7days')" id="rep-btn-7days" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">গত ৭ দিন</button>
-                    <button onclick="setReportPeriod('month')" id="rep-btn-month" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">এই মাস</button>
-                    <button onclick="setReportPeriod('all')" id="rep-btn-all" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">সব সময়</button>
-                </div>
-
-                <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-md space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span id="report-period-label" class="text-xs font-semibold text-emerald-300 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-700/50">আজকের সারসংক্ষেপ</span>
-                        <button onclick="shareReportSummary()" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 transition">
-                            <span>📋</span> কপি রিপোর্ট
-                        </button>
-                    </div>
-                    <div>
-                        <p class="text-xs text-slate-400">নিট নগদ হাতে (নগদ বিক্রি + বাকি জমা − খরচ)</p>
-                        <p id="rep-net-cash" class="text-2xl font-bold text-emerald-400 mt-0.5">০ ৳</p>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-sm overflow-hidden">
-                    <div class="p-3.5 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">৳</span>
-                            <div>
-                                <p class="text-sm font-bold text-slate-700">নগদ বিক্রি</p>
-                                <p class="text-[11px] text-slate-400">সরাসরি নগদ টাকায় বিক্রি</p>
+                <!-- ==================== SCREEN 1: HOME (হোম) ==================== -->
+                <section id="screen-home" class="space-y-5 md:space-y-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                        <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-emerald-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs md:text-sm font-semibold text-slate-500">আজকের নগদ/জমা</span>
+                                <span class="w-6 h-6 md:w-7 md:h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">↓</span>
                             </div>
+                            <p id="home-today-cash" class="text-xl md:text-2xl font-bold text-emerald-700">০ ৳</p>
+                            <p class="text-[11px] md:text-xs text-slate-400 mt-0.5">বিক্রি ও বাকি আদায়</p>
                         </div>
-                        <span id="rep-cash-sales" class="text-base font-bold text-emerald-600">০ ৳</span>
-                    </div>
 
-                    <div class="p-3.5 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-sm">↓</span>
-                            <div>
-                                <p class="text-sm font-bold text-slate-700">বাকি আদায় (জমা)</p>
-                                <p class="text-[11px] text-slate-400">কাস্টমারদের কাছ থেকে আদায়</p>
+                        <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-rose-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs md:text-sm font-semibold text-slate-500">আজকের বাকি</span>
+                                <span class="w-6 h-6 md:w-7 md:h-7 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">↑</span>
                             </div>
+                            <p id="home-today-baki" class="text-xl md:text-2xl font-bold text-rose-600">০ ৳</p>
+                            <p class="text-[11px] md:text-xs text-slate-400 mt-0.5">আজ বাকিতে বিক্রি</p>
                         </div>
-                        <span id="rep-baki-collected" class="text-base font-bold text-teal-600">০ ৳</span>
-                    </div>
 
-                    <div class="p-3.5 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">↑</span>
-                            <div>
-                                <p class="text-sm font-bold text-slate-700">নতুন বাকি দেওয়া</p>
-                                <p class="text-[11px] text-slate-400">এই সময়ে বাকিতে বিক্রি</p>
+                        <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-amber-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs md:text-sm font-semibold text-slate-500">আজকের খরচ</span>
+                                <span class="w-6 h-6 md:w-7 md:h-7 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold">−</span>
                             </div>
+                            <p id="home-today-expense" class="text-xl md:text-2xl font-bold text-amber-600">০ ৳</p>
+                            <p class="text-[11px] md:text-xs text-slate-400 mt-0.5">দোকান ও মাল কেনা</p>
                         </div>
-                        <span id="rep-baki-given" class="text-base font-bold text-rose-600">০ ৳</span>
-                    </div>
 
-                    <div class="p-3.5 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">−</span>
-                            <div>
-                                <p class="text-sm font-bold text-slate-700">মোট খরচ</p>
-                                <p class="text-[11px] text-slate-400">মাল কেনা ও দোকান পরিচালনা</p>
+                        <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-3.5 md:p-5 rounded-2xl shadow-sm text-white">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs md:text-sm font-medium text-slate-300">মোট বাকি পাওনা</span>
+                                <span class="w-6 h-6 md:w-7 md:h-7 rounded-full bg-white/10 text-amber-300 flex items-center justify-center text-xs">৳</span>
                             </div>
-                        </div>
-                        <span id="rep-total-expense" class="text-base font-bold text-amber-600">০ ৳</span>
-                    </div>
-                </div>
-
-                <!-- Daily & Monthly Report Download Card -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
-                    <div class="border-b border-slate-100 pb-2">
-                        <h3 class="text-sm font-bold text-slate-800">দৈনিক ও মাসিক রিপোর্ট ডাউনলোড</h3>
-                        <p class="text-xs text-slate-500">নির্দিষ্ট দিন বা পুরো মাসের হিসাব Excel (CSV) অথবা PDF হিসেবে সেভ করুন</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                            <label class="mb-1 block text-xs font-bold text-slate-700">রিপোর্টের ধরন</label>
-                            <select id="report-download-mode" onchange="toggleReportDownloadPicker()"
-                                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
-                                <option value="daily">দৈনিক রিপোর্ট (নির্দিষ্ট দিন)</option>
-                                <option value="monthly">মাসিক রিপোর্ট (পুরো মাস)</option>
-                            </select>
-                        </div>
-
-                        <div id="report-daily-picker-wrap">
-                            <label class="mb-1 block text-xs font-bold text-slate-700">তারিখ বেছে নিন</label>
-                            <input type="date" id="report-download-date"
-                                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
-                        </div>
-
-                        <div id="report-monthly-picker-wrap" class="hidden">
-                            <label class="mb-1 block text-xs font-bold text-slate-700">মাস বেছে নিন</label>
-                            <input type="month" id="report-download-month"
-                                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                            <p id="home-total-due" class="text-xl md:text-2xl font-bold text-white">০ ৳</p>
+                            <p id="home-due-customers-count" class="text-[11px] md:text-xs text-slate-300 mt-0.5">০ জন কাস্টমারের কাছে</p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2.5 pt-1">
-                        <button type="button" onclick="downloadReportCSV()"
-                            class="min-h-[44px] rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition">
-                            📥 Excel / CSV ডাউনলোড
-                        </button>
-                        <button type="button" onclick="printOrSaveReportPDF()"
-                            class="min-h-[44px] rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-white hover:bg-slate-900 transition">
-                            🖨️ PDF / প্রিন্ট রিপোর্ট
-                        </button>
-                    </div>
-                </div>
+                    <!-- Mobile Quick Action Buttons (Hidden on PC since Top Bar & Sidebar have them) -->
+                    <div class="space-y-2.5 md:hidden">
+                        <h2 class="text-sm font-bold text-slate-700 px-0.5">দ্রুত হিসাব লিখুন</h2>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="openBakiModal()" class="min-h-[54px] bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-rose-200 flex items-center justify-center gap-2 transition">
+                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
+                                <span class="text-sm font-bold">বাকি দিন</span>
+                            </button>
 
-                <!-- Subscription Info Card -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2 shadow-sm">
-                    <h3 class="text-sm font-bold text-slate-700">অ্যাকাউন্ট ও সাবস্ক্রিপশন তথ্য</h3>
-                    <div class="text-xs text-slate-600 space-y-1">
-                        <p>লগইন তথ্য: <span id="info-user-contact" class="font-bold text-slate-800">-</span></p>
-                        <p>স্ট্যাটাস: <span id="info-sub-status" class="font-bold text-emerald-700">-</span></p>
-                        <p>মেয়াদ শেষ হবে: <span id="info-sub-expiry" class="font-bold text-slate-800">-</span></p>
-                    </div>
-                </div>
+                            <button onclick="openCashModal()" class="min-h-[54px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-emerald-200 flex items-center justify-center gap-2 transition">
+                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
+                                <span class="text-sm font-bold">নগদ / জমা</span>
+                            </button>
 
-                <!-- Data Controls -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
-                    <h3 class="text-sm font-bold text-slate-700">ডেটা কন্ট্রোল</h3>
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        আপনার সব হিসাব ক্লাউডে সেভ থাকে। নতুন করে শুরু করতে সব খালি করতে পারেন।
-                    </p>
-                    <div class="grid grid-cols-2 gap-2.5 pt-1">
-                        <button onclick="confirmAction('demo')" class="min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-3 py-2 text-xs font-bold transition">
-                            🔄 ডেমো ডেটা লোড করুন
-                        </button>
-                        <button onclick="confirmAction('clear')" class="min-h-[44px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl px-3 py-2 text-xs font-bold transition">
-                            🗑️ সব খালি করুন (নতুন)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Owner Control Panel (Only visible for 01841190881) -->
-                <section id="owner-control-panel" class="hidden my-4 rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <h3 class="text-base font-bold text-emerald-900">ওনার সাবস্ক্রিপশন কন্ট্রোল</h3>
-                            <p class="text-xs text-slate-500">শুধুমাত্র অ্যাডমিন অ্যাকাউন্ট (01841190881) থেকে সব কাস্টমার নিয়ন্ত্রণ</p>
+                            <button onclick="openExpenseModal()" class="col-span-2 min-h-[50px] bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white rounded-2xl p-3 shadow-sm shadow-amber-200 flex items-center justify-center gap-2 transition">
+                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
+                                <span class="text-sm font-bold">খরচ লিখুন</span>
+                            </button>
                         </div>
-                        <button type="button" onclick="refreshOwnerUsersList()"
-                            class="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
-                            লিস্ট রিফ্রেশ করুন
-                        </button>
                     </div>
 
-                    <div id="owner-panel-message" class="mt-2 hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
-
-                    <div id="owner-users-list" class="mt-3 space-y-2.5">
-                        <p class="text-xs text-slate-500">কাস্টমার তালিকা লোড হচ্ছে...</p>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between px-0.5">
+                            <h2 class="text-sm md:text-base font-bold text-slate-700">সাম্প্রতিক লেনদেন</h2>
+                            <span class="text-xs text-slate-500 font-medium">সর্বশেষ ১০টি</span>
+                        </div>
+                        <div id="recent-transactions-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 md:gap-3"></div>
                     </div>
                 </section>
-            </section>
 
-        </main>
+                <!-- ==================== SCREEN 2: CUSTOMERS ==================== -->
+                <section id="screen-customers" class="hidden space-y-4">
+                    <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs md:text-sm text-slate-500 font-medium">সর্বমোট বাকি পাওনা</p>
+                            <p id="cust-screen-total-due" class="text-xl md:text-2xl font-bold text-rose-600">০ ৳</p>
+                        </div>
+                        <button onclick="openNewCustomerModal()" class="min-h-[44px] bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 md:px-5 py-2 rounded-xl text-sm font-bold shadow-sm flex items-center gap-1.5 transition">
+                            <span class="text-lg leading-none">+</span> নতুন কাস্টমার
+                        </button>
+                    </div>
 
-        <!-- Bottom Navigation Bar -->
-        <nav class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white border-t border-slate-200 px-2 py-1.5 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-center">
+                        <div class="relative">
+                            <input type="text" id="customer-search-input" oninput="renderCustomers()" placeholder="কাস্টমারের নাম বা মোবাইল নম্বর লিখুন..." class="w-full min-h-[46px] bg-white pl-10 pr-4 py-2 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 shadow-sm">
+                            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="setCustomerFilter('all')" id="cust-filter-all" class="cust-filter-btn flex-1 min-h-[42px] rounded-xl text-xs font-bold bg-slate-800 text-white transition">
+                                সবাই (<span id="count-cust-all">০</span>)
+                            </button>
+                            <button onclick="setCustomerFilter('due')" id="cust-filter-due" class="cust-filter-btn flex-1 min-h-[42px] rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">
+                                বাকি আছে (<span id="count-cust-due">০</span>)
+                            </button>
+                            <button onclick="setCustomerFilter('paid')" id="cust-filter-paid" class="cust-filter-btn flex-1 min-h-[42px] rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">
+                                পরিশোধিত (<span id="count-cust-paid">০</span>)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="customers-list-container" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-3"></div>
+                </section>
+
+                <!-- ==================== SCREEN 3: EXPENSES ==================== -->
+                <section id="screen-expenses" class="hidden space-y-4">
+                    <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-4 md:p-6 rounded-2xl shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs md:text-sm text-amber-100 font-medium">আজকের মোট খরচ</p>
+                            <p id="exp-today-total" class="text-2xl md:text-3xl font-bold">০ ৳</p>
+                            <p class="text-xs md:text-sm text-amber-100 mt-1">এই মাসের মোট: <span id="exp-month-total" class="font-bold">০ ৳</span></p>
+                        </div>
+                        <button onclick="openExpenseModal()" class="min-h-[48px] bg-white text-amber-700 hover:bg-amber-50 active:scale-95 px-4 md:px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition">
+                            + নতুন খরচ
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="setExpenseFilter('সব')" class="exp-filter-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white" data-cat="সব">সব</button>
+                        <button onclick="setExpenseFilter('মাল কেনা')" class="exp-filter-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="মাল কেনা">মাল কেনা</button>
+                        <button onclick="setExpenseFilter('যাতায়াত/ভ্যান')" class="exp-filter-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="যাতায়াত/ভ্যান">যাতায়াত/ভ্যান</button>
+                        <button onclick="setExpenseFilter('দোকান খরচ')" class="exp-filter-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="দোকান খরচ">দোকান খরচ</button>
+                        <button onclick="setExpenseFilter('অন্যান্য')" class="exp-filter-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200" data-cat="অন্যান্য">অন্যান্য</button>
+                    </div>
+
+                    <div id="expenses-list-container" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 md:gap-3"></div>
+                </section>
+
+                <!-- ==================== SCREEN 4: REPORTS & SUBSCRIPTION ==================== -->
+                <section id="screen-reports" class="hidden space-y-4 md:space-y-6">
+                    <div class="bg-white p-1.5 rounded-2xl border border-slate-200 grid grid-cols-4 gap-1 shadow-sm max-w-xl">
+                        <button onclick="setReportPeriod('today')" id="rep-btn-today" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">আজ</button>
+                        <button onclick="setReportPeriod('7days')" id="rep-btn-7days" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">গত ৭ দিন</button>
+                        <button onclick="setReportPeriod('month')" id="rep-btn-month" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">এই মাস</button>
+                        <button onclick="setReportPeriod('all')" id="rep-btn-all" class="rep-period-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">সব সময়</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-md space-y-3 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span id="report-period-label" class="text-xs font-semibold text-emerald-300 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-700/50">আজকের সারসংক্ষেপ</span>
+                                <button onclick="shareReportSummary()" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 transition">
+                                    <span>📋</span> কপি রিপোর্ট
+                                </button>
+                            </div>
+                            <div>
+                                <p class="text-xs md:text-sm text-slate-400">নিট নগদ হাতে (নগদ বিক্রি + বাকি জমা − খরচ)</p>
+                                <p id="rep-net-cash" class="text-2xl md:text-4xl font-bold text-emerald-400 mt-1">০ ৳</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-sm overflow-hidden">
+                            <div class="p-3.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">৳</span>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-700">নগদ বিক্রি</p>
+                                        <p class="text-[11px] text-slate-400">সরাসরি নগদ টাকায় বিক্রি</p>
+                                    </div>
+                                </div>
+                                <span id="rep-cash-sales" class="text-base font-bold text-emerald-600">০ ৳</span>
+                            </div>
+
+                            <div class="p-3.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-sm">↓</span>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-700">বাকি আদায় (জমা)</p>
+                                        <p class="text-[11px] text-slate-400">কাস্টমারদের কাছ থেকে আদায়</p>
+                                    </div>
+                                </div>
+                                <span id="rep-baki-collected" class="text-base font-bold text-teal-600">০ ৳</span>
+                            </div>
+
+                            <div class="p-3.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">↑</span>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-700">নতুন বাকি দেওয়া</p>
+                                        <p class="text-[11px] text-slate-400">এই সময়ে বাকিতে বিক্রি</p>
+                                    </div>
+                                </div>
+                                <span id="rep-baki-given" class="text-base font-bold text-rose-600">০ ৳</span>
+                            </div>
+
+                            <div class="p-3.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">−</span>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-700">মোট খরচ</p>
+                                        <p class="text-[11px] text-slate-400">মাল কেনা ও দোকান পরিচালনা</p>
+                                    </div>
+                                </div>
+                                <span id="rep-total-expense" class="text-base font-bold text-amber-600">০ ৳</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily & Monthly Report Download Card -->
+                    <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
+                        <div class="border-b border-slate-100 pb-2">
+                            <h3 class="text-sm md:text-base font-bold text-slate-800">দৈনিক ও মাসিক রিপোর্ট ডাউনলোড</h3>
+                            <p class="text-xs text-slate-500">নির্দিষ্ট দিন বা পুরো মাসের হিসাব Excel (CSV) অথবা PDF হিসেবে সেভ করুন</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
+                            <div>
+                                <label class="mb-1 block text-xs font-bold text-slate-700">রিপোর্টের ধরন</label>
+                                <select id="report-download-mode" onchange="toggleReportDownloadPicker()"
+                                    class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                                    <option value="daily">দৈনিক রিপোর্ট (নির্দিষ্ট দিন)</option>
+                                    <option value="monthly">মাসিক রিপোর্ট (পুরো মাস)</option>
+                                </select>
+                            </div>
+
+                            <div id="report-daily-picker-wrap">
+                                <label class="mb-1 block text-xs font-bold text-slate-700">তারিখ বেছে নিন</label>
+                                <input type="date" id="report-download-date"
+                                    class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                            </div>
+
+                            <div id="report-monthly-picker-wrap" class="hidden">
+                                <label class="mb-1 block text-xs font-bold text-slate-700">মাস বেছে নিন</label>
+                                <input type="month" id="report-download-month"
+                                    class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 sm:col-span-2 lg:col-span-1">
+                                <button type="button" onclick="downloadReportCSV()"
+                                    class="min-h-[42px] rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                                    📥 Excel / CSV
+                                </button>
+                                <button type="button" onclick="printOrSaveReportPDF()"
+                                    class="min-h-[42px] rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-white hover:bg-slate-900 transition">
+                                    🖨️ PDF / প্রিন্ট
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Subscription Info Card -->
+                        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 space-y-2 shadow-sm">
+                            <h3 class="text-sm font-bold text-slate-700">অ্যাকাউন্ট ও সাবস্ক্রিপশন তথ্য</h3>
+                            <div class="text-xs text-slate-600 space-y-1.5">
+                                <p>লগইন তথ্য: <span id="info-user-contact" class="font-bold text-slate-800">-</span></p>
+                                <p>স্ট্যাটাস: <span id="info-sub-status" class="font-bold text-emerald-700">-</span></p>
+                                <p>মেয়াদ শেষ হবে: <span id="info-sub-expiry" class="font-bold text-slate-800">-</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Data Controls -->
+                        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
+                            <h3 class="text-sm font-bold text-slate-700">ডেটা কন্ট্রোল</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                আপনার সব হিসাব ক্লাউডে সেভ থাকে। নতুন করে শুরু করতে সব খালি করতে পারেন।
+                            </p>
+                            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                <button onclick="confirmAction('demo')" class="min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-3 py-2 text-xs font-bold transition">
+                                    🔄 ডেমো ডেটা লোড করুন
+                                </button>
+                                <button onclick="confirmAction('clear')" class="min-h-[44px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl px-3 py-2 text-xs font-bold transition">
+                                    🗑️ সব খালি করুন (নতুন)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Owner Control Panel (Only visible for 01841190881) -->
+                    <section id="owner-control-panel" class="hidden my-4 rounded-2xl border border-emerald-200 bg-white p-4 md:p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="text-base font-bold text-emerald-900">ওনার সাবস্ক্রিপশন কন্ট্রোল</h3>
+                                <p class="text-xs text-slate-500">শুধুমাত্র অ্যাডমিন অ্যাকাউন্ট (01841190881) থেকে সব কাস্টমার নিয়ন্ত্রণ</p>
+                            </div>
+                            <button type="button" onclick="refreshOwnerUsersList()"
+                                class="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition">
+                                লিস্ট রিফ্রেশ করুন
+                            </button>
+                        </div>
+
+                        <div id="owner-panel-message" class="mt-2 hidden rounded-xl px-3 py-2 text-xs font-semibold"></div>
+
+                        <div id="owner-users-list" class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            <p class="text-xs text-slate-500">কাস্টমার তালিকা লোড হচ্ছে...</p>
+                        </div>
+                    </section>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Navigation Bar (Hidden on PC) -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white border-t border-slate-200 px-2 py-1.5 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
             <div class="grid grid-cols-4 gap-1">
                 <button onclick="switchTab('home')" id="nav-home" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-emerald-700 bg-emerald-50 font-bold transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -532,7 +645,7 @@
     <div id="modal-backdrop" onclick="closeAllModals()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-40 hidden"></div>
 
     <!-- 1. Modal: + বাকি দিন -->
-    <div id="modal-baki" class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white rounded-t-3xl z-50 hidden p-5 shadow-2xl animate-slide-up">
+    <div id="modal-baki" class="fixed bottom-0 md:inset-0 md:m-auto md:h-fit left-0 right-0 w-full max-w-[480px] md:max-w-lg mx-auto bg-white rounded-t-3xl md:rounded-3xl z-50 hidden p-5 md:p-6 shadow-2xl animate-slide-up">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="text-lg font-bold text-rose-600 flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-rose-100 flex items-center justify-center text-sm">+</span> বাকি হিসাব লিখুন
@@ -560,7 +673,7 @@
                 <input type="number" inputmode="numeric" id="baki-amount" required min="1" placeholder="০" class="w-full min-h-[52px] bg-rose-50/50 border border-rose-200 rounded-xl px-4 text-xl font-bold text-rose-700 focus:outline-none focus:border-rose-500">
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">বিবরণ / পণ্যের নাম</label>
                     <input type="text" id="baki-note" placeholder="যেমন: চাল, তেল, ডাল" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3 text-sm">
@@ -578,7 +691,7 @@
     </div>
 
     <!-- 2. Modal: + নগদ বিক্রি / জমা -->
-    <div id="modal-cash" class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white rounded-t-3xl z-50 hidden p-5 shadow-2xl animate-slide-up">
+    <div id="modal-cash" class="fixed bottom-0 md:inset-0 md:m-auto md:h-fit left-0 right-0 w-full max-w-[480px] md:max-w-lg mx-auto bg-white rounded-t-3xl md:rounded-3xl z-50 hidden p-5 md:p-6 shadow-2xl animate-slide-up">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="text-lg font-bold text-emerald-700 flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-emerald-100 flex items-center justify-center text-sm">+</span> নগদ বিক্রি / টাকা জমা
@@ -606,7 +719,7 @@
                 <input type="number" inputmode="numeric" id="cash-amount" required min="1" placeholder="০" class="w-full min-h-[52px] bg-emerald-50/50 border border-emerald-200 rounded-xl px-4 text-xl font-bold text-emerald-700 focus:outline-none focus:border-emerald-500">
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">নোট (ঐচ্ছিক)</label>
                     <input type="text" id="cash-note" placeholder="যেমন: সকালের নগদ বিক্রি" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3 text-sm">
@@ -624,7 +737,7 @@
     </div>
 
     <!-- 3. Modal: + খরচ লিখুন -->
-    <div id="modal-expense" class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white rounded-t-3xl z-50 hidden p-5 shadow-2xl animate-slide-up">
+    <div id="modal-expense" class="fixed bottom-0 md:inset-0 md:m-auto md:h-fit left-0 right-0 w-full max-w-[480px] md:max-w-lg mx-auto bg-white rounded-t-3xl md:rounded-3xl z-50 hidden p-5 md:p-6 shadow-2xl animate-slide-up">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="text-lg font-bold text-amber-600 flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-amber-100 flex items-center justify-center text-sm">+</span> দোকানের খরচ লিখুন
@@ -649,7 +762,7 @@
                 <input type="number" inputmode="numeric" id="expense-amount" required min="1" placeholder="০" class="w-full min-h-[52px] bg-amber-50/50 border border-amber-200 rounded-xl px-4 text-xl font-bold text-amber-700 focus:outline-none focus:border-amber-500">
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">বিবরণ</label>
                     <input type="text" id="expense-note" placeholder="যেমন: চা-নাস্তা / ভ্যান ভাড়া" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3 text-sm">
@@ -667,7 +780,7 @@
     </div>
 
     <!-- 4. Modal: New Customer -->
-    <div id="modal-new-customer" class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white rounded-t-3xl z-50 hidden p-5 shadow-2xl animate-slide-up">
+    <div id="modal-new-customer" class="fixed bottom-0 md:inset-0 md:m-auto md:h-fit left-0 right-0 w-full max-w-[480px] md:max-w-lg mx-auto bg-white rounded-t-3xl md:rounded-3xl z-50 hidden p-5 md:p-6 shadow-2xl animate-slide-up">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="text-lg font-bold text-slate-800">নতুন কাস্টমার যোগ করুন</h3>
             <button onclick="closeAllModals()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
@@ -693,7 +806,7 @@
     </div>
 
     <!-- 5. Drawer/Modal: Customer Ledger Details -->
-    <div id="modal-customer-detail" class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white rounded-t-3xl z-50 hidden max-h-[88vh] flex flex-col shadow-2xl animate-slide-up">
+    <div id="modal-customer-detail" class="fixed bottom-0 md:inset-0 md:m-auto left-0 right-0 w-full max-w-[480px] md:max-w-xl mx-auto bg-white rounded-t-3xl md:rounded-3xl z-50 hidden max-h-[88vh] md:max-h-[82vh] flex flex-col shadow-2xl animate-slide-up">
         <div class="p-5 pb-3 border-b border-slate-100 flex items-start justify-between">
             <div>
                 <h3 id="detail-cust-name" class="text-lg font-bold text-slate-800">কাস্টমারের নাম</h3>
@@ -729,7 +842,7 @@
     </div>
 
     <!-- 6. Modal: Edit Shop Name -->
-    <div id="modal-edit-shop" class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white rounded-t-3xl z-50 hidden p-5 shadow-2xl animate-slide-up">
+    <div id="modal-edit-shop" class="fixed bottom-0 md:inset-0 md:m-auto md:h-fit left-0 right-0 w-full max-w-[480px] md:max-w-md mx-auto bg-white rounded-t-3xl md:rounded-3xl z-50 hidden p-5 md:p-6 shadow-2xl animate-slide-up">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="text-lg font-bold text-slate-800">দোকানের নাম পরিবর্তন</h3>
             <button onclick="closeAllModals()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
@@ -1284,13 +1397,13 @@
             const submitBtn = document.getElementById('auth-submit-btn');
 
             if (mode === 'login') {
-                tabLogin.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-emerald-800 shadow-sm transition';
-                tabReg.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600 transition';
+                tabLogin.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold bg-white text-emerald-800 shadow-sm transition';
+                tabReg.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 transition';
                 shopWrap.classList.add('hidden');
                 submitBtn.textContent = 'লগইন করুন';
             } else {
-                tabReg.className = 'py-2.5 rounded-xl text-xs font-bold bg-white text-emerald-800 shadow-sm transition';
-                tabLogin.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600 transition';
+                tabReg.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold bg-white text-emerald-800 shadow-sm transition';
+                tabLogin.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 transition';
                 shopWrap.classList.remove('hidden');
                 submitBtn.textContent = 'নতুন অ্যাকাউন্ট তৈরি করুন (৩০ দিন ফ্রি)';
             }
@@ -1566,27 +1679,51 @@
         }
 
         // --- Navigation & Rendering ---
+        const pageTitles = {
+            home: 'হোম ড্যাশবোর্ড',
+            customers: 'কাস্টমার ও বাকি তালিকা',
+            expenses: 'খরচের খাতা',
+            reports: 'রিপোর্ট ও সেটিংস'
+        };
+
         window.switchTab = function (tab) {
             uiState.activeTab = tab;
+            const deskTitleEl = document.getElementById('desk-page-title');
+            if (deskTitleEl) deskTitleEl.textContent = pageTitles[tab] || 'সহজ হিসাব';
+
             ['home', 'customers', 'expenses', 'reports'].forEach(t => {
                 const sec = document.getElementById(`screen-${t}`);
                 const btn = document.getElementById(`nav-${t}`);
+                const deskBtn = document.getElementById(`desk-nav-${t}`);
+
                 if (t === tab) {
                     sec.classList.remove('hidden');
-                    btn.classList.add('text-emerald-700', 'bg-emerald-50', 'font-bold');
-                    btn.classList.remove('text-slate-500', 'font-medium');
+                    btn?.classList.add('text-emerald-700', 'bg-emerald-50', 'font-bold');
+                    btn?.classList.remove('text-slate-500', 'font-medium');
+                    if (deskBtn) {
+                        deskBtn.className = 'desk-nav-btn w-full py-3 px-4 rounded-xl text-sm font-bold bg-white text-emerald-900 shadow-sm flex items-center gap-3 transition';
+                    }
                 } else {
                     sec.classList.add('hidden');
-                    btn.classList.remove('text-emerald-700', 'bg-emerald-50', 'font-bold');
-                    btn.classList.add('text-slate-500', 'font-medium');
+                    btn?.classList.remove('text-emerald-700', 'bg-emerald-50', 'font-bold');
+                    btn?.classList.add('text-slate-500', 'font-medium');
+                    if (deskBtn) {
+                        deskBtn.className = 'desk-nav-btn w-full py-3 px-4 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 flex items-center gap-3 transition';
+                    }
                 }
             });
             renderAll();
         };
 
         function renderAll() {
+            const fullDate = getFullBengaliDateHeader();
             document.getElementById('shop-name-display').textContent = appState.shopName;
-            document.getElementById('today-date-display').textContent = getFullBengaliDateHeader();
+            document.getElementById('today-date-display').textContent = fullDate;
+
+            const deskShopEl = document.getElementById('desk-shop-name-display');
+            const deskDateEl = document.getElementById('desk-today-date-display');
+            if (deskShopEl) deskShopEl.textContent = appState.shopName;
+            if (deskDateEl) deskDateEl.textContent = fullDate;
 
             const statusLabels = {
                 trial: 'ফ্রি ট্রায়াল',
@@ -1594,9 +1731,13 @@
                 expired: 'মেয়াদ শেষ',
                 blocked: 'ব্লকড'
             };
-            document.getElementById('sub-badge').textContent = statusLabels[subMeta.status] || 'সক্রিয়';
+            const currentStatusText = statusLabels[subMeta.status] || 'সক্রিয়';
+            document.getElementById('sub-badge').textContent = currentStatusText;
+            const deskSubBadge = document.getElementById('desk-sub-badge');
+            if (deskSubBadge) deskSubBadge.textContent = currentStatusText;
+
             document.getElementById('info-user-contact').textContent = subMeta.phone || subMeta.email || currentUser?.email || '-';
-            document.getElementById('info-sub-status').textContent = statusLabels[subMeta.status] || 'সক্রিয়';
+            document.getElementById('info-sub-status').textContent = currentStatusText;
             document.getElementById('info-sub-expiry').textContent = formatExpiryDate(subMeta.expiresAt);
 
             renderHome();
@@ -1640,7 +1781,7 @@
 
             if (sorted.length === 0) {
                 listEl.innerHTML = `
-                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
+                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 lg:col-span-2">
                         <p class="text-sm font-semibold text-slate-500">এখনো কোনো লেনদেন লেখা হয়নি</p>
                         <p class="text-xs text-slate-400 mt-1">উপরের বাটন চেপে আজকের হিসাব শুরু করুন</p>
                     </div>`;
@@ -1688,7 +1829,7 @@
                 const subNote = t.type === 'cash_sale' ? '' : (t.note ? ` • ${t.note}` : '');
 
                 return `
-                    <div class="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm flex items-center justify-between gap-2">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/70 shadow-sm flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-9 h-9 rounded-xl ${iconBg} flex items-center justify-center font-bold text-sm shrink-0">
                                 ${iconChar}
@@ -1716,8 +1857,8 @@
             ['all', 'due', 'paid'].forEach(f => {
                 const btn = document.getElementById(`cust-filter-${f}`);
                 btn.className = f === filter
-                    ? 'cust-filter-btn flex-1 min-h-[40px] rounded-xl text-xs font-bold bg-slate-800 text-white transition'
-                    : 'cust-filter-btn flex-1 min-h-[40px] rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
+                    ? 'cust-filter-btn flex-1 min-h-[42px] rounded-xl text-xs font-bold bg-slate-800 text-white transition'
+                    : 'cust-filter-btn flex-1 min-h-[42px] rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
             });
             renderCustomers();
         };
@@ -1756,7 +1897,7 @@
             const container = document.getElementById('customers-list-container');
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
+                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 lg:col-span-3">
                         <p class="text-sm font-semibold text-slate-500">কোনো কাস্টমার পাওয়া যায়নি</p>
                     </div>`;
                 return;
@@ -1773,7 +1914,7 @@
                     : 'কোনো লেনদেন নেই';
 
                 return `
-                    <div onclick="openCustomerDetail('${c.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm active:scale-[0.99] cursor-pointer flex items-center justify-between gap-3 transition">
+                    <div onclick="openCustomerDetail('${c.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-emerald-300 active:scale-[0.99] cursor-pointer flex items-center justify-between gap-3 transition">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-2xl ${isDue ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center font-bold text-base shrink-0">
                                 ${c.name.charAt(0)}
@@ -1795,8 +1936,8 @@
             uiState.expenseFilter = cat;
             document.querySelectorAll('.exp-filter-btn').forEach(btn => {
                 btn.className = btn.dataset.cat === cat
-                    ? 'exp-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white'
-                    : 'exp-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
+                    ? 'exp-filter-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white'
+                    : 'exp-filter-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
             });
             renderExpenses();
         };
@@ -1827,7 +1968,7 @@
             const container = document.getElementById('expenses-list-container');
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
+                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 lg:col-span-2">
                         <p class="text-sm font-semibold text-slate-500">এই খাতে কোনো খরচ পাওয়া যায়নি</p>
                     </div>`;
                 return;
@@ -1916,7 +2057,7 @@
 
             const netEl = document.getElementById('rep-net-cash');
             netEl.textContent = formatTaka(netCash);
-            netEl.className = netCash >= 0 ? 'text-2xl font-bold text-emerald-400 mt-0.5' : 'text-2xl font-bold text-rose-400 mt-0.5';
+            netEl.className = netCash >= 0 ? 'text-2xl md:text-4xl font-bold text-emerald-400 mt-1' : 'text-2xl md:text-4xl font-bold text-rose-400 mt-1';
         }
 
         // --- Modals & Actions ---
