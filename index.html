@@ -1104,11 +1104,27 @@
                                 </div>
                                 <div>${formatStatusBadge(u.status)}</div>
                             </div>
-                            <div class="mt-3 flex flex-wrap gap-2">
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <button type="button"
                                     onclick="handleOwnerAdd30Days('${u.uid}', ${Number(u.expiresAt) || 0})"
                                     class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
                                     +৩০ দিন
+                                </button>
+                                <button type="button"
+                                    onclick="handleOwnerAdjustDays('${u.uid}', -30)"
+                                    class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-600 transition">
+                                    −৩০ দিন
+                                </button>
+                                <label class="flex items-center gap-1 text-xs text-slate-600">
+                                    নির্দিষ্ট মেয়াদ:
+                                    <input type="date" id="owner-expiry-${u.uid}"
+                                        value="${u.expiresAt ? new Date(u.expiresAt).toISOString().slice(0,10) : ''}"
+                                        class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+                                </label>
+                                <button type="button"
+                                    onclick="handleOwnerSetExpiry('${u.uid}')"
+                                    class="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700 transition">
+                                    তারিখ সেট করুন
                                 </button>
                                 <button type="button"
                                     onclick="handleOwnerChangeStatus('${u.uid}', 'active')"
@@ -1143,6 +1159,45 @@
             } catch (err) {
                 console.error(err);
                 showOwnerMessage('মেয়াদ বাড়াতে সমস্যা হয়েছে।', true);
+            }
+        };
+
+        window.handleOwnerAdjustDays = async function (targetUid, days) {
+            if (!isOwnerAccount(currentUser, subMeta)) return;
+            try {
+                const snap = await getDoc(doc(db, 'users', targetUid));
+                if (!snap.exists()) throw new Error('Customer not found');
+                const currentExpiry = Number(snap.data().expiresAt) || Date.now();
+                const nextExpiry = currentExpiry + (Number(days) * THIRTY_DAYS_MS / 30);
+                if (nextExpiry <= 0) throw new Error('Invalid expiry date');
+                await updateDoc(doc(db, 'users', targetUid), {
+                    expiresAt: nextExpiry,
+                    status: nextExpiry > Date.now() ? 'active' : 'expired'
+                });
+                showOwnerMessage(`মেয়াদ ${days < 0 ? '৩০ দিন কমানো' : 'বাড়ানো'} হয়েছে।`);
+                await refreshOwnerUsersList();
+            } catch (err) {
+                console.error(err);
+                showOwnerMessage('মেয়াদ পরিবর্তন করতে সমস্যা হয়েছে।', true);
+            }
+        };
+
+        window.handleOwnerSetExpiry = async function (targetUid) {
+            if (!isOwnerAccount(currentUser, subMeta)) return;
+            try {
+                const input = document.getElementById(`owner-expiry-${targetUid}`);
+                if (!input?.value) throw new Error('Expiry date required');
+                const [year, month, day] = input.value.split('-').map(Number);
+                const nextExpiry = new Date(year, month - 1, day, 23, 59, 59, 999).getTime();
+                await updateDoc(doc(db, 'users', targetUid), {
+                    expiresAt: nextExpiry,
+                    status: nextExpiry > Date.now() ? 'active' : 'expired'
+                });
+                showOwnerMessage('নির্দিষ্ট মেয়াদ সেট করা হয়েছে।');
+                await refreshOwnerUsersList();
+            } catch (err) {
+                console.error(err);
+                showOwnerMessage('নির্দিষ্ট মেয়াদ সেট করতে সমস্যা হয়েছে।', true);
             }
         };
 
