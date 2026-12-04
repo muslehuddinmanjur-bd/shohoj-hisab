@@ -373,7 +373,15 @@
                         </div>
                     </div>
 
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                        <button onclick="openOwnerCashModal('owner_in')" class="min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs md:text-sm font-bold shadow-sm">＋ মালিক দিয়েছে</button>
+                        <button onclick="openOwnerCashModal('owner_out')" class="min-h-[48px] rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs md:text-sm font-bold shadow-sm">− মালিক নিয়েছে</button>
+                        <button onclick="openBusinessNotes()" class="min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-bold shadow-sm">📝 ব্যবসার নোট</button>
+                        <button onclick="openProductsPanel()" class="min-h-[48px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs md:text-sm font-bold shadow-sm">📦 পণ্য ও স্টক</button>
+                    </div>
+
                     <div class="space-y-3">
+                        <div class="flex items-center justify-between px-0.5">
                         <div class="flex items-center justify-between px-0.5">
                             <h2 class="text-sm md:text-base font-bold text-slate-700">সাম্প্রতিক লেনদেন</h2>
                             <span class="text-xs text-slate-500 font-medium">সর্বশেষ ১০টি</span>
@@ -854,7 +862,39 @@
     </div>
 
     <!-- 7. Custom Confirmation Modal -->
-    <div id="modal-confirm" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <!-- Owner cash transaction modal -->
+    <div id="modal-owner-cash" class="fixed inset-0 z-[70] hidden items-end md:items-center justify-center bg-slate-950/50 p-3">
+      <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+        <div class="flex items-center justify-between"><h3 id="owner-cash-title" class="text-lg font-bold">মালিকের টাকা</h3><button onclick="closeOwnerCashModal()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div>
+        <form onsubmit="saveOwnerCashTransaction(event)" class="mt-4 space-y-3">
+          <label class="block text-xs font-bold text-slate-600">টাকার পরিমাণ (৳)</label><input id="owner-cash-amount" type="number" min="1" required class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xl font-bold" placeholder="০">
+          <label class="block text-xs font-bold text-slate-600">বিবরণ (ঐচ্ছিক)</label><input id="owner-cash-note" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3" placeholder="যেমন: ব্যক্তিগত প্রয়োজনে / ক্যাশে জমা">
+          <label class="block text-xs font-bold text-slate-600">তারিখ</label><input id="owner-cash-date" type="date" required class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <button type="submit" class="w-full rounded-xl bg-emerald-600 p-3 font-bold text-white">হিসাব সেভ করুন</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Business notes modal -->
+    <div id="modal-business-notes" class="fixed inset-0 z-[70] hidden items-end md:items-center justify-center bg-slate-950/50 p-3">
+      <div class="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl bg-white p-5 shadow-2xl">
+        <div class="flex items-center justify-between"><div><h3 class="text-lg font-bold text-indigo-800">📝 ব্যবসার নোট</h3><p class="text-xs text-slate-500">দোকানের প্রয়োজনীয় তথ্য ও স্মরণিকা লিখে রাখুন</p></div><button onclick="closeBusinessNotes()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div>
+        <form onsubmit="saveBusinessNote(event)" class="mt-4 space-y-2">
+          <input id="business-note-title" maxlength="100" required placeholder="নোটের শিরোনাম" class="w-full rounded-xl border border-slate-200 p-3 text-sm">
+          <textarea id="business-note-body" maxlength="2000" required rows="3" placeholder="নোট লিখুন..." class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea>
+          <div class="flex justify-end"><button class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">নোট সংরক্ষণ</button></div>
+        </form>
+        <div id="business-notes-list" class="mt-4 space-y-2 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Products placeholder panel (module is built in the next implementation phase) -->
+    <div id="modal-products-panel" class="fixed inset-0 z-[70] hidden items-end md:items-center justify-center bg-slate-950/50 p-3">
+      <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl"><div class="flex items-center justify-between"><h3 class="text-lg font-bold text-violet-800">📦 পণ্য ও স্টক</h3><button onclick="closeProductsPanel()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div><p class="mt-3 text-sm text-slate-600">পণ্য তালিকা, ক্রয়মূল্য, বিক্রয়মূল্য, স্টক সমন্বয় এবং বিক্রির সঙ্গে স্বয়ংক্রিয় স্টক কমানোর মডিউল পরবর্তী ধাপে যুক্ত হবে। পুরোনো লেনদেনকে ভুলভাবে পণ্য বিক্রি হিসেবে গণনা করা হবে না।</p></div>
+    </div>
+
+    <!-- Confirmation Modal -->
+        <div id="modal-confirm" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-sm w-full rounded-3xl p-5 shadow-2xl border border-slate-100 space-y-4">
             <h3 id="confirm-title" class="text-base font-bold text-slate-800">আপনি কি নিশ্চিত?</h3>
             <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed">এই কাজটি সম্পন্ন করতে চান?</p>
@@ -989,7 +1029,9 @@
         let appState = {
             shopName: 'মেসার্স বিসমিল্লাহ স্টোর',
             customers: [],
-            transactions: []
+            transactions: [],
+            businessNotes: [],
+            products: []
         };
 
         let uiState = {
@@ -1104,27 +1146,11 @@
                                 </div>
                                 <div>${formatStatusBadge(u.status)}</div>
                             </div>
-                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <div class="mt-3 flex flex-wrap gap-2">
                                 <button type="button"
                                     onclick="handleOwnerAdd30Days('${u.uid}', ${Number(u.expiresAt) || 0})"
                                     class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
                                     +৩০ দিন
-                                </button>
-                                <button type="button"
-                                    onclick="handleOwnerAdjustDays('${u.uid}', -30)"
-                                    class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-600 transition">
-                                    −৩০ দিন
-                                </button>
-                                <label class="flex items-center gap-1 text-xs text-slate-600">
-                                    নির্দিষ্ট মেয়াদ:
-                                    <input type="date" id="owner-expiry-${u.uid}"
-                                        value="${u.expiresAt ? new Date(u.expiresAt).toISOString().slice(0,10) : ''}"
-                                        class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
-                                </label>
-                                <button type="button"
-                                    onclick="handleOwnerSetExpiry('${u.uid}')"
-                                    class="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700 transition">
-                                    তারিখ সেট করুন
                                 </button>
                                 <button type="button"
                                     onclick="handleOwnerChangeStatus('${u.uid}', 'active')"
@@ -1159,45 +1185,6 @@
             } catch (err) {
                 console.error(err);
                 showOwnerMessage('মেয়াদ বাড়াতে সমস্যা হয়েছে।', true);
-            }
-        };
-
-        window.handleOwnerAdjustDays = async function (targetUid, days) {
-            if (!isOwnerAccount(currentUser, subMeta)) return;
-            try {
-                const snap = await getDoc(doc(db, 'users', targetUid));
-                if (!snap.exists()) throw new Error('Customer not found');
-                const currentExpiry = Number(snap.data().expiresAt) || Date.now();
-                const nextExpiry = currentExpiry + (Number(days) * THIRTY_DAYS_MS / 30);
-                if (nextExpiry <= 0) throw new Error('Invalid expiry date');
-                await updateDoc(doc(db, 'users', targetUid), {
-                    expiresAt: nextExpiry,
-                    status: nextExpiry > Date.now() ? 'active' : 'expired'
-                });
-                showOwnerMessage(`মেয়াদ ${days < 0 ? '৩০ দিন কমানো' : 'বাড়ানো'} হয়েছে।`);
-                await refreshOwnerUsersList();
-            } catch (err) {
-                console.error(err);
-                showOwnerMessage('মেয়াদ পরিবর্তন করতে সমস্যা হয়েছে।', true);
-            }
-        };
-
-        window.handleOwnerSetExpiry = async function (targetUid) {
-            if (!isOwnerAccount(currentUser, subMeta)) return;
-            try {
-                const input = document.getElementById(`owner-expiry-${targetUid}`);
-                if (!input?.value) throw new Error('Expiry date required');
-                const [year, month, day] = input.value.split('-').map(Number);
-                const nextExpiry = new Date(year, month - 1, day, 23, 59, 59, 999).getTime();
-                await updateDoc(doc(db, 'users', targetUid), {
-                    expiresAt: nextExpiry,
-                    status: nextExpiry > Date.now() ? 'active' : 'expired'
-                });
-                showOwnerMessage('নির্দিষ্ট মেয়াদ সেট করা হয়েছে।');
-                await refreshOwnerUsersList();
-            } catch (err) {
-                console.error(err);
-                showOwnerMessage('নির্দিষ্ট মেয়াদ সেট করতে সমস্যা হয়েছে।', true);
             }
         };
 
@@ -1427,6 +1414,8 @@
                     { id: 'c3', name: 'সালমা বেগম', phone: '01912778899' },
                     { id: 'c4', name: 'জালাল উদ্দিন', phone: '01615332211' }
                 ],
+                businessNotes: [],
+                products: [],
                 transactions: [
                     { id: 't1', type: 'cash_sale', amount: 3450, note: 'সকালের নগদ বিক্রি', date: today, createdAt: Date.now() - 100000 },
                     { id: 't2', type: 'baki', customerId: 'c1', amount: 850, note: 'মিনিকেট চাল ও সয়াবিন তেল', date: today, createdAt: Date.now() - 200000 },
@@ -1627,6 +1616,10 @@
             } else {
                 const data = snap.data();
                 appState = data.ledger || getSampleData(data.shopName || 'মেসার্স বিসমিল্লাহ স্টোর');
+                appState.customers = Array.isArray(appState.customers) ? appState.customers : [];
+                appState.transactions = Array.isArray(appState.transactions) ? appState.transactions : [];
+                appState.businessNotes = Array.isArray(appState.businessNotes) ? appState.businessNotes : [];
+                appState.products = Array.isArray(appState.products) ? appState.products : [];
                 if (data.shopName && !appState.shopName) {
                     appState.shopName = data.shopName;
                 }
@@ -1872,6 +1865,10 @@
                     sign = '+';
                     iconBg = 'bg-teal-50 text-teal-600';
                     iconChar = '৳';
+                } else if (t.type === 'owner_in') {
+                    title = t.note || 'মালিক দিয়েছে'; badge = 'মালিকের জমা'; amountColor = 'text-sky-600'; sign = '+'; iconBg = 'bg-sky-50 text-sky-600'; iconChar = '↘';
+                } else if (t.type === 'owner_out') {
+                    title = t.note || 'মালিক নিয়েছে'; badge = 'মালিকের উত্তোলন'; amountColor = 'text-orange-600'; sign = '−'; iconBg = 'bg-orange-50 text-orange-600'; iconChar = '↗';
                 } else if (t.type === 'expense') {
                     title = t.category || 'খরচ';
                     badge = 'খরচ';
@@ -2103,7 +2100,13 @@
                 }
             });
 
-            const netCash = (cashSales + bakiCollected) - totalExpense;
+            let ownerIn = 0, ownerOut = 0;
+            appState.transactions.forEach(t => {
+                let include = uiState.reportPeriod === 'today' ? t.date === today : uiState.reportPeriod === '7days' ? t.date >= sevenDaysAgo && t.date <= today : uiState.reportPeriod === 'month' ? (t.date || '').startsWith(monthPrefix) : true;
+                if (include && t.type === 'owner_in') ownerIn += Number(t.amount);
+                if (include && t.type === 'owner_out') ownerOut += Number(t.amount);
+            });
+            const netCash = (cashSales + bakiCollected + ownerIn) - totalExpense - ownerOut;
 
             document.getElementById('rep-cash-sales').textContent = formatTaka(cashSales);
             document.getElementById('rep-baki-collected').textContent = formatTaka(bakiCollected);
@@ -2513,7 +2516,9 @@
                         appState = {
                             shopName: appState.shopName,
                             customers: [],
-                            transactions: []
+                            transactions: [],
+                            businessNotes: [],
+                            products: []
                         };
                         await saveLedgerToCloud();
                         renderAll();
@@ -2522,6 +2527,69 @@
                 );
             }
         };
+
+        let activeOwnerCashType = 'owner_in';
+        window.openOwnerCashModal = function(type) {
+            activeOwnerCashType = type === 'owner_out' ? 'owner_out' : 'owner_in';
+            document.getElementById('owner-cash-title').textContent = activeOwnerCashType === 'owner_in' ? '＋ মালিক দিয়েছে' : '− মালিক নিয়েছে';
+            document.getElementById('owner-cash-amount').value = '';
+            document.getElementById('owner-cash-note').value = '';
+            document.getElementById('owner-cash-date').value = getTodayISO();
+            const m = document.getElementById('modal-owner-cash'); m.classList.remove('hidden'); m.classList.add('flex');
+        };
+        window.closeOwnerCashModal = function(){ const m=document.getElementById('modal-owner-cash'); m.classList.add('hidden'); m.classList.remove('flex'); };
+        window.saveOwnerCashTransaction = async function(e){
+            e.preventDefault(); const amount=Number(document.getElementById('owner-cash-amount').value);
+            if(!Number.isFinite(amount)||amount<=0){showToast('সঠিক টাকার পরিমাণ লিখুন');return;}
+            appState.transactions.push({id:'tx_'+Date.now(),type:activeOwnerCashType,amount,note:document.getElementById('owner-cash-note').value.trim(),date:document.getElementById('owner-cash-date').value||getTodayISO(),createdAt:Date.now()});
+            await saveLedgerToCloud(); closeOwnerCashModal(); renderAll(); showToast(activeOwnerCashType==='owner_in'?'মালিকের জমা সেভ হয়েছে':'মালিকের উত্তোলন সেভ হয়েছে');
+        };
+        window.openBusinessNotes = function(){ renderBusinessNotes(); const m=document.getElementById('modal-business-notes');m.classList.remove('hidden');m.classList.add('flex'); };
+        window.closeBusinessNotes = function(){const m=document.getElementById('modal-business-notes');m.classList.add('hidden');m.classList.remove('flex');};
+        function renderBusinessNotes(){
+            const el=document.getElementById('business-notes-list'); const notes=[...(appState.businessNotes||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+            el.innerHTML=notes.length?notes.map(n=>`<article class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-slate-800"></p><p class="mt-1 whitespace-pre-wrap text-xs text-slate-600"></p><p class="mt-2 text-[10px] text-slate-400">${formatDisplayDate(n.date||getTodayISO())}</p></div><div class="flex shrink-0 gap-1"><button onclick="editBusinessNote('${n.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-indigo-700">সম্পাদনা</button><button onclick="deleteBusinessNote('${n.id}')" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600">মুছুন</button></div></div></article>`).join(''):'<p class="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">এখনো কোনো নোট লেখা হয়নি</p>';
+            notes.forEach((n,i)=>{const cards=el.querySelectorAll('article'); if(cards[i]){cards[i].querySelector('p').textContent=n.title;cards[i].querySelectorAll('p')[1].textContent=n.body;}});
+        }
+        let editingBusinessNoteId = null;
+        window.saveBusinessNote = async function(e){
+            e.preventDefault();
+            const title=document.getElementById('business-note-title').value.trim();
+            const body=document.getElementById('business-note-body').value.trim();
+            if(!title||!body)return;
+            appState.businessNotes=Array.isArray(appState.businessNotes)?appState.businessNotes:[];
+            if(editingBusinessNoteId){
+                const note=appState.businessNotes.find(n=>n.id===editingBusinessNoteId);
+                if(note){note.title=title;note.body=body;note.updatedAt=Date.now();}
+                editingBusinessNoteId=null;
+                showToast('ব্যবসার নোট হালনাগাদ হয়েছে');
+            } else {
+                appState.businessNotes.push({id:'note_'+Date.now(),title,body,date:getTodayISO(),createdAt:Date.now()});
+                showToast('ব্যবসার নোট সংরক্ষণ হয়েছে');
+            }
+            await saveLedgerToCloud();
+            document.getElementById('business-note-title').value='';
+            document.getElementById('business-note-body').value='';
+            const submit=document.querySelector('#modal-business-notes form button[type="submit"], #modal-business-notes form button:not([type])');
+            if(submit)submit.textContent='নোট সংরক্ষণ';
+            renderBusinessNotes();
+        };
+        window.editBusinessNote = function(id){
+            const note=(appState.businessNotes||[]).find(n=>n.id===id); if(!note)return;
+            editingBusinessNoteId=id;
+            document.getElementById('business-note-title').value=note.title||'';
+            document.getElementById('business-note-body').value=note.body||'';
+            const submit=document.querySelector('#modal-business-notes form button[type="submit"], #modal-business-notes form button:not([type])');
+            if(submit)submit.textContent='পরিবর্তন সংরক্ষণ';
+            document.getElementById('business-note-title').focus();
+        };
+        window.deleteBusinessNote = async function(id){
+            appState.businessNotes=(appState.businessNotes||[]).filter(n=>n.id!==id);
+            if(editingBusinessNoteId===id){editingBusinessNoteId=null;document.getElementById('business-note-title').value='';document.getElementById('business-note-body').value='';}
+            await saveLedgerToCloud();renderBusinessNotes();showToast('নোট মুছে ফেলা হয়েছে');
+        };
+        window.openProductsPanel = function(){const m=document.getElementById('modal-products-panel');m.classList.remove('hidden');m.classList.add('flex');};
+        window.closeProductsPanel = function(){const m=document.getElementById('modal-products-panel');m.classList.add('hidden');m.classList.remove('flex');};
 
         function copyToClipboard(text) {
             const ta = document.createElement('textarea');
