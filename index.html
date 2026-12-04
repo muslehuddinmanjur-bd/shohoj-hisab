@@ -239,6 +239,12 @@
                     <button onclick="openExpenseModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-2 transition shadow-sm">
                         <span>+</span> খরচ লিখুন
                     </button>
+                    <div class="pt-3 mt-2 border-t border-emerald-800/80 space-y-2">
+                        <p class="text-[11px] font-bold text-emerald-300 px-2">মালিকের হিসাব</p>
+                        <button onclick="openOwnerCashModal('owner_in')" class="w-full py-2.5 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">＋ মালিক দিয়েছে</button>
+                        <button onclick="openOwnerCashModal('owner_out')" class="w-full py-2.5 px-3.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">− মালিক নিয়েছে</button>
+                        <button onclick="openOwnerTransactions()" id="desk-nav-owner-transactions" class="w-full py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition">📒 মালিকের সাথে লেনদেন</button>
+                    </div>
                 </div>
             </nav>
 
@@ -373,9 +379,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-                        <button onclick="openOwnerCashModal('owner_in')" class="min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs md:text-sm font-bold shadow-sm">＋ মালিক দিয়েছে</button>
-                        <button onclick="openOwnerCashModal('owner_out')" class="min-h-[48px] rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs md:text-sm font-bold shadow-sm">− মালিক নিয়েছে</button>
+                    <div class="grid grid-cols-2 gap-2.5">
                         <button onclick="openBusinessNotes()" class="min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-bold shadow-sm">📝 ব্যবসার নোট</button>
                         <button onclick="openProductsPanel()" class="min-h-[48px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs md:text-sm font-bold shadow-sm">📦 পণ্য ও স্টক</button>
                     </div>
@@ -872,6 +876,19 @@
           <label class="block text-xs font-bold text-slate-600">তারিখ</label><input id="owner-cash-date" type="date" required class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3">
           <button type="submit" class="w-full rounded-xl bg-emerald-600 p-3 font-bold text-white">হিসাব সেভ করুন</button>
         </form>
+      </div>
+    </div>
+
+    <!-- Owner transactions summary modal -->
+    <div id="modal-owner-transactions" class="fixed inset-0 z-[70] hidden items-end md:items-center justify-center bg-slate-950/50 p-3">
+      <div class="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-white p-5 shadow-2xl">
+        <div class="flex items-center justify-between gap-3"><div><h3 class="text-lg font-bold text-slate-800">📒 মালিকের সাথে লেনদেন</h3><p class="text-xs text-slate-500">মালিকের দেওয়া ও নেওয়া টাকার পূর্ণ হিসাব</p></div><button onclick="closeOwnerTransactions()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div>
+        <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div class="rounded-xl border border-sky-100 bg-sky-50 p-3"><p class="text-xs text-slate-500">মালিক মোট দিয়েছে</p><p id="owner-total-in" class="mt-1 text-xl font-bold text-sky-700">০ ৳</p></div>
+          <div class="rounded-xl border border-orange-100 bg-orange-50 p-3"><p class="text-xs text-slate-500">মালিক মোট নিয়েছে</p><p id="owner-total-out" class="mt-1 text-xl font-bold text-orange-700">০ ৳</p></div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><p class="text-xs text-slate-500">নিট পার্থক্য (দিয়েছে − নিয়েছে)</p><p id="owner-net-total" class="mt-1 text-xl font-bold text-slate-800">০ ৳</p></div>
+        </div>
+        <div id="owner-transactions-list" class="mt-4 space-y-2 overflow-y-auto"></div>
       </div>
     </div>
 
@@ -2544,6 +2561,21 @@
             appState.transactions.push({id:'tx_'+Date.now(),type:activeOwnerCashType,amount,note:document.getElementById('owner-cash-note').value.trim(),date:document.getElementById('owner-cash-date').value||getTodayISO(),createdAt:Date.now()});
             await saveLedgerToCloud(); closeOwnerCashModal(); renderAll(); showToast(activeOwnerCashType==='owner_in'?'মালিকের জমা সেভ হয়েছে':'মালিকের উত্তোলন সেভ হয়েছে');
         };
+        window.openOwnerTransactions = function(){ renderOwnerTransactions(); const m=document.getElementById('modal-owner-transactions');m.classList.remove('hidden');m.classList.add('flex'); };
+        window.closeOwnerTransactions = function(){ const m=document.getElementById('modal-owner-transactions');m.classList.add('hidden');m.classList.remove('flex'); };
+        function renderOwnerTransactions(){
+            const rows=(appState.transactions||[]).filter(t=>t.type==='owner_in'||t.type==='owner_out').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+            const totalIn=rows.filter(t=>t.type==='owner_in').reduce((sum,t)=>sum+Number(t.amount||0),0);
+            const totalOut=rows.filter(t=>t.type==='owner_out').reduce((sum,t)=>sum+Number(t.amount||0),0);
+            const money=n=>Math.round(n).toLocaleString('en-IN')+' ৳';
+            const safeText=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+            document.getElementById('owner-total-in').textContent=money(totalIn);
+            document.getElementById('owner-total-out').textContent=money(totalOut);
+            document.getElementById('owner-net-total').textContent=(totalIn-totalOut<0?'−':'')+money(Math.abs(totalIn-totalOut));
+            const el=document.getElementById('owner-transactions-list');
+            el.innerHTML=rows.length?rows.map(t=>`<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"><div class="min-w-0"><p class="text-sm font-bold text-slate-800">${t.type==='owner_in'?'মালিক দিয়েছে':'মালিক নিয়েছে'}</p><p class="mt-0.5 truncate text-xs text-slate-500">${safeText(t.note||'কোনো বিবরণ নেই')} • ${safeText(formatDisplayDate(t.date||getTodayISO()))}</p></div><p class="shrink-0 text-sm font-bold ${t.type==='owner_in'?'text-sky-700':'text-orange-700'}">${t.type==='owner_in'?'+':'−'}${money(Number(t.amount||0))}</p></div>`).join(''):'<p class="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">এখনো মালিকের সঙ্গে কোনো লেনদেন নেই</p>';
+        }
+
         window.openBusinessNotes = function(){ renderBusinessNotes(); const m=document.getElementById('modal-business-notes');m.classList.remove('hidden');m.classList.add('flex'); };
         window.closeBusinessNotes = function(){const m=document.getElementById('modal-business-notes');m.classList.add('hidden');m.classList.remove('flex');};
         function renderBusinessNotes(){
