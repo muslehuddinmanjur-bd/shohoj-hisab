@@ -237,6 +237,10 @@
                     <span class="text-lg">📊</span>
                     <span>রিপোর্ট ও সেটিংস</span>
                 </button>
+                <button onclick="openProductsPanel()" id="desk-nav-inventory" class="w-full py-3 px-4 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/70 flex items-center gap-3 transition">
+                    <span class="text-lg" id="desk-inventory-icon">📦</span>
+                    <span id="desk-inventory-label">পণ্য ও স্টক</span>
+                </button>
 
                 <div class="pt-4 mt-4 border-t border-emerald-800/80 space-y-2">
                     <p class="text-[11px] font-bold text-emerald-300 px-2 uppercase">দ্রুত এন্ট্রি</p>
@@ -392,7 +396,7 @@
 
                     <div class="grid grid-cols-2 gap-2.5">
                         <button onclick="openBusinessNotes()" class="min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-bold shadow-sm">📝 ব্যবসার নোট</button>
-                        <button onclick="openProductsPanel()" class="min-h-[48px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs md:text-sm font-bold shadow-sm">📦 পণ্য ও স্টক</button>
+                        <button onclick="openProductsPanel()" id="home-inventory-button" class="min-h-[48px] rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs md:text-sm font-bold shadow-sm">📦 পণ্য ও স্টক</button>
                     </div>
 
                     <div class="space-y-3">
@@ -936,7 +940,7 @@
     <!-- Product & Stock Module -->
     <div id="modal-products-panel" class="fixed inset-0 z-[70] hidden items-end md:items-center justify-center bg-slate-950/60 p-2 md:p-4">
       <div class="w-full max-w-3xl max-h-[94vh] overflow-y-auto rounded-2xl bg-white p-4 md:p-6 shadow-2xl">
-        <div class="flex items-center justify-between gap-3"><div><h3 class="text-xl font-extrabold text-violet-800">📦 পণ্য ও স্টক ব্যবস্থাপনা</h3><p class="text-xs text-slate-500 mt-1">পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব</p></div><button onclick="closeProductsPanel()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div>
+        <div class="flex items-center justify-between gap-3"><div><h3 id="inventory-modal-title" class="text-xl font-extrabold text-violet-800">📦 পণ্য ও স্টক ব্যবস্থাপনা</h3><p id="inventory-modal-subtitle" class="text-xs text-slate-500 mt-1">পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব</p></div><button onclick="closeProductsPanel()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4"><div class="rounded-xl bg-violet-50 p-3"><p class="text-[11px] text-violet-700">মোট পণ্য</p><strong id="product-count" class="text-xl">০</strong></div><div class="rounded-xl bg-sky-50 p-3"><p class="text-[11px] text-sky-700">মোট স্টক</p><strong id="product-stock-total" class="text-xl">০</strong></div><div class="rounded-xl bg-indigo-50 p-3"><p class="text-[11px] text-indigo-700">মোট বিক্রয় (ছাড়ের আগে)</p><strong id="product-gross-sales" class="text-lg">৳০</strong></div><div class="rounded-xl bg-amber-50 p-3"><p class="text-[11px] text-amber-700">মোট ডিসকাউন্ট</p><strong id="product-discount-total" class="text-lg">৳০</strong></div><div class="rounded-xl bg-teal-50 p-3"><p class="text-[11px] text-teal-700">প্রকৃত বিক্রয়</p><strong id="product-net-sales" class="text-lg">৳০</strong></div><div class="rounded-xl bg-emerald-50 p-3"><p class="text-[11px] text-emerald-700">মোট লাভ</p><strong id="product-profit-total" class="text-lg">৳০</strong></div></div>
         <div class="grid md:grid-cols-2 gap-4 mt-5">
           <form onsubmit="saveProduct(event)" class="rounded-xl border border-slate-200 p-3 space-y-2"><h4 class="font-bold text-sm" id="product-form-heading">নতুন পণ্য যোগ করুন</h4><input id="product-name" required maxlength="80" placeholder="পণ্যের নাম" class="w-full rounded-lg border p-2.5 text-sm"><div class="grid grid-cols-2 gap-2"><input id="product-cost" type="number" min="0" step="0.01" required placeholder="ক্রয়মূল্য (৳)" class="w-full rounded-lg border p-2.5 text-sm"><input id="product-price" type="number" min="0" step="0.01" required placeholder="বিক্রয়মূল্য (৳)" class="w-full rounded-lg border p-2.5 text-sm"></div><input id="product-opening-stock" type="number" min="0" step="1" placeholder="প্রারম্ভিক স্টক (ঐচ্ছিক)" class="w-full rounded-lg border p-2.5 text-sm"><div class="flex gap-2"><button class="flex-1 rounded-lg bg-violet-600 p-2.5 text-sm font-bold text-white" id="product-save-btn">পণ্য সংরক্ষণ</button><button type="button" onclick="resetProductForm()" class="rounded-lg bg-slate-100 px-3 text-sm">মুছুন</button></div></form>
@@ -1882,7 +1886,32 @@
             return labels[type] || labels.general;
         }
 
+        function applyShopTypeInterface() {
+            const config = {
+                general:   { label: 'পণ্য ও স্টক', title: 'পণ্য ও স্টক ব্যবস্থাপনা', icon: '📦', subtitle: 'পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব' },
+                grocery:   { label: 'মুদি পণ্য ও স্টক', title: 'মুদি পণ্য ব্যবস্থাপনা', icon: '🛒', subtitle: 'মুদি পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব' },
+                clothing:  { label: 'পোশাক ও স্টক', title: 'পোশাকের পণ্য ব্যবস্থাপনা', icon: '👕', subtitle: 'পোশাকের নাম, ক্রয়-বিক্রয় মূল্য ও স্টকের হিসাব' },
+                cosmetics: { label: 'কসমেটিকস স্টক', title: 'কসমেটিকস পণ্য ব্যবস্থাপনা', icon: '💄', subtitle: 'কসমেটিকস পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব' },
+                electronics:{ label: 'ডিভাইস ও স্টক', title: 'মোবাইল ও ডিভাইস ব্যবস্থাপনা', icon: '📱', subtitle: 'ডিভাইস/পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব' },
+                pharmacy:  { label: 'ঔষধ ও স্টক', title: 'ঔষধের পণ্য ব্যবস্থাপনা', icon: '💊', subtitle: 'ঔষধের নাম, ক্রয়-বিক্রয় মূল্য ও স্টকের হিসাব' },
+                hardware:  { label: 'মালামাল ও স্টক', title: 'হার্ডওয়্যার মালামাল ব্যবস্থাপনা', icon: '🧰', subtitle: 'মালামাল যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব' },
+                other:     { label: 'পণ্য ও স্টক', title: 'পণ্য ও স্টক ব্যবস্থাপনা', icon: '📦', subtitle: 'পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব' }
+            };
+            const c = config[appState.shopType] || config.general;
+            const button = document.getElementById('home-inventory-button');
+            const navLabel = document.getElementById('desk-inventory-label');
+            const navIcon = document.getElementById('desk-inventory-icon');
+            const modalTitle = document.getElementById('inventory-modal-title');
+            const modalSubtitle = document.getElementById('inventory-modal-subtitle');
+            if (button) button.textContent = `${c.icon} ${c.label}`;
+            if (navLabel) navLabel.textContent = c.label;
+            if (navIcon) navIcon.textContent = c.icon;
+            if (modalTitle) modalTitle.textContent = `${c.icon} ${c.title}`;
+            if (modalSubtitle) modalSubtitle.textContent = c.subtitle;
+        }
+
         function renderAll() {
+            applyShopTypeInterface();
             const fullDate = getFullBengaliDateHeader();
             document.getElementById('shop-name-display').textContent = appState.shopName;
             document.getElementById('today-date-display').textContent = fullDate;
