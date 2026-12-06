@@ -1594,24 +1594,6 @@
             el.classList.add('hidden');
         }
 
-        // Firebase error codes are surfaced clearly instead of showing one generic message.
-        function getFirebaseErrorMessage(err, stage = 'auth') {
-            const code = String(err?.code || '');
-            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'মোবাইল/ইমেইল বা পাসওয়ার্ড সঠিক নয়।';
-            if (code === 'auth/email-already-in-use') return 'এই মোবাইল বা ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।';
-            if (code === 'auth/weak-password') return 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
-            if (code === 'auth/unauthorized-domain') return 'এই ওয়েবসাইটের ডোমেইন Firebase Authentication-এর Authorized domains-এ যোগ করা নেই।';
-            if (code === 'auth/operation-not-allowed') return 'Firebase Console-এ Email/Password sign-in চালু নেই।';
-            if (code === 'auth/network-request-failed') return 'ইন্টারনেট সংযোগে সমস্যা হচ্ছে। নেটওয়ার্ক পরীক্ষা করে আবার চেষ্টা করুন।';
-            if (code === 'auth/invalid-api-key') return 'Firebase API Key সঠিক নয়। Firebase Configuration পরীক্ষা করতে হবে।';
-            if (code === 'permission-denied' || code === 'firestore/permission-denied') return 'লগইন হয়েছে, কিন্তু Firestore Security Rules এই অ্যাকাউন্টের তথ্য পড়তে দিচ্ছে না।';
-            if (code === 'unavailable' || code === 'firestore/unavailable') return 'Firestore সার্ভার সাময়িকভাবে পাওয়া যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।';
-            if (code === 'failed-precondition' || code === 'firestore/failed-precondition') return 'Firestore-এর কোনো প্রয়োজনীয় সেটিংস বা ডাটাবেস শর্ত পূরণ হয়নি।';
-            const stageText = stage === 'firestore' ? 'লগইন যাচাই হয়েছে, কিন্তু দোকানের তথ্য Firestore থেকে লোড হয়নি।' : 'Firebase-এ সংযোগ করা যায়নি।';
-            const detail = String(err?.message || err?.name || '').trim();
-            return `${stageText} Error code: ${code || 'unknown'}। ${detail ? 'বিস্তারিত: ' + detail : 'ব্রাউজারের Console পরীক্ষা করুন।'}`;
-        }
-
         window.handleAuthSubmit = async function (e) {
             e.preventDefault();
             hideAuthError();
@@ -1672,25 +1654,20 @@
                     });
                     showToast('অ্যাকাউন্ট তৈরি হয়েছে! ৩০ দিনের ট্রায়াল শুরু।');
                 } else {
-                    // Complete the profile load in this submit flow so the user gets
-                    // a visible Firestore error instead of silently returning to login.
-                    const cred = await signInWithEmailAndPassword(auth, authEmail, password);
-                    currentUser = cred.user;
-                    try {
-                        await loadUserAndGuard();
-                        showToast('সফলভাবে লগইন হয়েছে');
-                    } catch (profileErr) {
-                        console.error('Firestore profile load failed after authentication:', profileErr);
-                        const code = String(profileErr?.code || 'unknown');
-                        const detail = String(profileErr?.message || profileErr?.name || 'কোনো বিস্তারিত বার্তা পাওয়া যায়নি');
-                        showAuthError(`লগইন যাচাই হয়েছে, কিন্তু দোকানের তথ্য লোড হয়নি। Error: ${code} — ${detail}`);
-                        // Keep the authenticated session so the exact Firestore issue can be diagnosed.
-                        return;
-                    }
+                    await signInWithEmailAndPassword(auth, authEmail, password);
+                    showToast('সফলভাবে লগইন হয়েছে');
                 }
             } catch (err) {
-                console.error('Firebase authentication / account setup error:', err);
-                showAuthError(getFirebaseErrorMessage(err, 'auth'));
+                console.error(err);
+                if (err.code === 'auth/email-already-in-use') {
+                    showAuthError('এই মোবাইল বা ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।');
+                } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    showAuthError('মোবাইল/ইমেইল বা পাসওয়ার্ড সঠিক নয়।');
+                } else if (err.code === 'auth/weak-password') {
+                    showAuthError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+                } else {
+                    showAuthError('Firebase সংযোগে সমস্যা হয়েছে। Firebase কনফিগারেশন ও Auth চালু আছে কি না যাচাই করুন।');
+                }
             } finally {
                 btn.disabled = false;
                 btn.textContent = uiState.authMode === 'login' ? 'লগইন করুন' : 'নতুন অ্যাকাউন্ট তৈরি করুন (৩০ দিন ফ্রি)';
@@ -2803,18 +2780,7 @@
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             if (user) {
-                try {
-                    await loadUserAndGuard();
-                } catch (err) {
-                    console.error('Firestore user profile load error:', err);
-                    // Keep the existing data untouched; show a useful diagnostic instead of a blank/stuck screen.
-                    document.getElementById('auth-screen').classList.remove('hidden');
-                    document.getElementById('subscription-lock-screen').classList.add('hidden');
-                    document.getElementById('app-shell').classList.add('hidden');
-                    showAuthError(getFirebaseErrorMessage(err, 'firestore'));
-                    // Keep the session and the detailed error visible; do not silently
-                    // sign out, which previously caused the page to return to the login form.
-                }
+                await loadUserAndGuard();
             } else {
                 evaluateAccessScreen();
             }
