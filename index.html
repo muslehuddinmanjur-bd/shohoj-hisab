@@ -2767,7 +2767,7 @@
         function renderProducts(){
             appState.products=Array.isArray(appState.products)?appState.products:[];
             const products=appState.products; const txs=appState.transactions||[];
-            const sales=txs.filter(t=>t.type==='cash_sale'||t.type==='baki');
+            const sales=txs.filter(t=>(t.type==='cash_sale'||t.type==='baki') && Boolean(t.productId));
             const profit=sales.reduce((sum,t)=>sum+Number(t.productProfit||0),0);
             const discountTotal=sales.reduce((sum,t)=>sum+Number(t.discountAmount||0),0);
             const netSales=sales.reduce((sum,t)=>sum+Number(t.amount||0),0);
