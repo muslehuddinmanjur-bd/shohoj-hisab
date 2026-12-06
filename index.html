@@ -932,7 +932,7 @@
     </div>
 
     <!-- Confirmation Modal -->
-        <div id="modal-confirm" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div id="modal-confirm" class="fixed inset-0 z-[90] hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-sm w-full rounded-3xl p-5 shadow-2xl border border-slate-100 space-y-4">
             <h3 id="confirm-title" class="text-base font-bold text-slate-800">আপনি কি নিশ্চিত?</h3>
             <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed">এই কাজটি সম্পন্ন করতে চান?</p>
@@ -2573,9 +2573,22 @@
             pendingConfirmCallback = null;
         };
 
-        document.getElementById('confirm-yes-btn').onclick = () => {
-            if (pendingConfirmCallback) pendingConfirmCallback();
-            closeConfirmModal();
+        document.getElementById('confirm-yes-btn').onclick = async () => {
+            const action = pendingConfirmCallback;
+            if (!action) return;
+            const button = document.getElementById('confirm-yes-btn');
+            button.disabled = true;
+            button.textContent = 'অপেক্ষা করুন...';
+            try {
+                await action();
+                closeConfirmModal();
+            } catch (err) {
+                console.error('Confirmation action failed:', err);
+                showToast('কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'হ্যাঁ, নিশ্চিত';
+            }
         };
 
         window.askDeleteTransaction = function (txId) {
