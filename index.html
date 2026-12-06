@@ -292,6 +292,7 @@
                                 </button>
                             </div>
                             <p id="today-date-display" class="text-xs text-emerald-100/90 font-medium truncate">আজকের তারিখ লোড হচ্ছে...</p>
+                            <p id="shop-type-display" class="text-[10px] text-emerald-200/90 mt-0.5">সাধারণ দোকান</p>
                         </div>
                     </div>
 
@@ -870,7 +871,24 @@
             <button onclick="closeAllModals()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
         </div>
         <form onsubmit="saveShopName(event)" class="space-y-3.5 mt-4">
-            <input type="text" id="edit-shop-name-input" required class="w-full min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl px-4 text-base font-bold">
+            <div>
+                <label for="edit-shop-name-input" class="mb-1 block text-xs font-bold text-slate-600">দোকানের নাম</label>
+                <input type="text" id="edit-shop-name-input" required class="w-full min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl px-4 text-base font-bold">
+            </div>
+            <div>
+                <label for="edit-shop-type" class="mb-1 block text-xs font-bold text-slate-600">দোকানের ধরন</label>
+                <select id="edit-shop-type" class="w-full min-h-[48px] bg-slate-50 border border-slate-200 rounded-xl px-4 text-sm font-semibold">
+                    <option value="general">সাধারণ / সব ধরনের দোকান</option>
+                    <option value="grocery">মুদি ও মুদিখানা</option>
+                    <option value="clothing">কাপড় ও ফ্যাশন</option>
+                    <option value="cosmetics">কসমেটিকস ও প্রসাধনী</option>
+                    <option value="electronics">মোবাইল ও ইলেকট্রনিকস</option>
+                    <option value="pharmacy">ফার্মেসি</option>
+                    <option value="hardware">হার্ডওয়্যার ও নির্মাণসামগ্রী</option>
+                    <option value="other">অন্যান্য</option>
+                </select>
+                <p class="mt-1 text-[11px] text-slate-500">এই নির্বাচন ভবিষ্যতে দোকানের প্রয়োজন অনুযায়ী মেনু ও ফিচার সাজাতে ব্যবহার হবে।</p>
+            </div>
             <button type="submit" class="w-full min-h-[48px] bg-emerald-600 text-white font-bold rounded-xl">সেভ করুন</button>
         </form>
     </div>
@@ -918,7 +936,7 @@
     <!-- Product & Stock Module -->
     <div id="modal-products-panel" class="fixed inset-0 z-[70] hidden items-end md:items-center justify-center bg-slate-950/60 p-2 md:p-4">
       <div class="w-full max-w-3xl max-h-[94vh] overflow-y-auto rounded-2xl bg-white p-4 md:p-6 shadow-2xl">
-        <div class="flex items-center justify-between gap-3"><div><h3 class="text-xl font-extrabold text-violet-800">📦 পণ্য ও স্টক ব্যবস্থাপনা</h3><p class="text-xs text-slate-500 mt-1">পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব</p></div><div class="flex items-center gap-2"><button type="button" onclick="resetProductManagement()" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">হিসাব রিসেট</button><button onclick="closeProductsPanel()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div></div>
+        <div class="flex items-center justify-between gap-3"><div><h3 class="text-xl font-extrabold text-violet-800">📦 পণ্য ও স্টক ব্যবস্থাপনা</h3><p class="text-xs text-slate-500 mt-1">পণ্য যোগ, ক্রয়, বিক্রি ও মজুতের হিসাব</p></div><button onclick="closeProductsPanel()" class="rounded-lg bg-slate-100 px-3 py-2">✕</button></div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4"><div class="rounded-xl bg-violet-50 p-3"><p class="text-[11px] text-violet-700">মোট পণ্য</p><strong id="product-count" class="text-xl">০</strong></div><div class="rounded-xl bg-sky-50 p-3"><p class="text-[11px] text-sky-700">মোট স্টক</p><strong id="product-stock-total" class="text-xl">০</strong></div><div class="rounded-xl bg-indigo-50 p-3"><p class="text-[11px] text-indigo-700">মোট বিক্রয় (ছাড়ের আগে)</p><strong id="product-gross-sales" class="text-lg">৳০</strong></div><div class="rounded-xl bg-amber-50 p-3"><p class="text-[11px] text-amber-700">মোট ডিসকাউন্ট</p><strong id="product-discount-total" class="text-lg">৳০</strong></div><div class="rounded-xl bg-teal-50 p-3"><p class="text-[11px] text-teal-700">প্রকৃত বিক্রয়</p><strong id="product-net-sales" class="text-lg">৳০</strong></div><div class="rounded-xl bg-emerald-50 p-3"><p class="text-[11px] text-emerald-700">মোট লাভ</p><strong id="product-profit-total" class="text-lg">৳০</strong></div></div>
         <div class="grid md:grid-cols-2 gap-4 mt-5">
           <form onsubmit="saveProduct(event)" class="rounded-xl border border-slate-200 p-3 space-y-2"><h4 class="font-bold text-sm" id="product-form-heading">নতুন পণ্য যোগ করুন</h4><input id="product-name" required maxlength="80" placeholder="পণ্যের নাম" class="w-full rounded-lg border p-2.5 text-sm"><div class="grid grid-cols-2 gap-2"><input id="product-cost" type="number" min="0" step="0.01" required placeholder="ক্রয়মূল্য (৳)" class="w-full rounded-lg border p-2.5 text-sm"><input id="product-price" type="number" min="0" step="0.01" required placeholder="বিক্রয়মূল্য (৳)" class="w-full rounded-lg border p-2.5 text-sm"></div><input id="product-opening-stock" type="number" min="0" step="1" placeholder="প্রারম্ভিক স্টক (ঐচ্ছিক)" class="w-full rounded-lg border p-2.5 text-sm"><div class="flex gap-2"><button class="flex-1 rounded-lg bg-violet-600 p-2.5 text-sm font-bold text-white" id="product-save-btn">পণ্য সংরক্ষণ</button><button type="button" onclick="resetProductForm()" class="rounded-lg bg-slate-100 px-3 text-sm">মুছুন</button></div></form>
@@ -932,7 +950,7 @@
     </div>
 
     <!-- Confirmation Modal -->
-        <div id="modal-confirm" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div id="modal-confirm" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white max-w-sm w-full rounded-3xl p-5 shadow-2xl border border-slate-100 space-y-4">
             <h3 id="confirm-title" class="text-base font-bold text-slate-800">আপনি কি নিশ্চিত?</h3>
             <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed">এই কাজটি সম্পন্ন করতে চান?</p>
@@ -1066,6 +1084,7 @@
 
         let appState = {
             shopName: 'মেসার্স বিসমিল্লাহ স্টোর',
+            shopType: 'general',
             customers: [],
             transactions: [],
             businessNotes: [],
@@ -1501,6 +1520,7 @@
 
             return {
                 shopName,
+                shopType: 'general',
                 customers: [
                     { id: 'c1', name: 'রহিম মিয়া', phone: '01711223344' },
                     { id: 'c2', name: 'করিম স্টোর (হোটেল)', phone: '01819445566' },
@@ -1713,6 +1733,7 @@
                 appState.transactions = Array.isArray(appState.transactions) ? appState.transactions : [];
                 appState.businessNotes = Array.isArray(appState.businessNotes) ? appState.businessNotes : [];
                 appState.products = Array.isArray(appState.products) ? appState.products : [];
+                appState.shopType = appState.shopType || 'general';
                 if (data.shopName && !appState.shopName) {
                     appState.shopName = data.shopName;
                 }
@@ -1782,18 +1803,16 @@
             if (isSubscriptionExpired()) {
                 evaluateAccessScreen();
                 showToast('মেয়াদ শেষ হওয়ায় নতুন হিসাব সেভ করা যাবে না');
-                return false;
+                return;
             }
             try {
                 await updateDoc(doc(db, 'users', currentUser.uid), {
                     shopName: appState.shopName,
                     ledger: appState
                 });
-                return true;
             } catch (err) {
                 console.error('Cloud save error:', err);
                 showToast('ক্লাউডে সেভ করতে সমস্যা হচ্ছে');
-                return false;
             }
         }
 
@@ -1858,10 +1877,17 @@
             renderAll();
         };
 
+        function getShopTypeLabel(type) {
+            const labels = { general: 'সাধারণ দোকান', grocery: 'মুদি ও মুদিখানা', clothing: 'কাপড় ও ফ্যাশন', cosmetics: 'কসমেটিকস', electronics: 'মোবাইল ও ইলেকট্রনিকস', pharmacy: 'ফার্মেসি', hardware: 'হার্ডওয়্যার', other: 'অন্যান্য দোকান' };
+            return labels[type] || labels.general;
+        }
+
         function renderAll() {
             const fullDate = getFullBengaliDateHeader();
             document.getElementById('shop-name-display').textContent = appState.shopName;
             document.getElementById('today-date-display').textContent = fullDate;
+            const shopTypeEl = document.getElementById('shop-type-display');
+            if (shopTypeEl) shopTypeEl.textContent = getShopTypeLabel(appState.shopType || 'general');
 
             const deskShopEl = document.getElementById('desk-shop-name-display');
             const deskDateEl = document.getElementById('desk-today-date-display');
@@ -2526,17 +2552,20 @@
             closeAllModals();
             openBackdrop();
             document.getElementById('edit-shop-name-input').value = appState.shopName;
+            document.getElementById('edit-shop-type').value = appState.shopType || 'general';
             document.getElementById('modal-edit-shop').classList.remove('hidden');
         };
 
         window.saveShopName = async function (e) {
             e.preventDefault();
             const val = document.getElementById('edit-shop-name-input').value.trim();
+            const shopType = document.getElementById('edit-shop-type').value || 'general';
             if (val) {
                 appState.shopName = val;
+                appState.shopType = shopType;
                 await saveLedgerToCloud();
                 renderAll();
-                showToast('দোকানের নাম আপডেট হয়েছে');
+                showToast('দোকানের তথ্য আপডেট হয়েছে');
             }
             closeAllModals();
         };
@@ -2709,7 +2738,7 @@
         function renderProducts(){
             appState.products=Array.isArray(appState.products)?appState.products:[];
             const products=appState.products; const txs=appState.transactions||[];
-            const sales=txs.filter(t=>(t.type==='cash_sale'||t.type==='baki')&&!!t.productId);
+            const sales=txs.filter(t=>t.type==='cash_sale'||t.type==='baki');
             const profit=sales.reduce((sum,t)=>sum+Number(t.productProfit||0),0);
             const discountTotal=sales.reduce((sum,t)=>sum+Number(t.discountAmount||0),0);
             const netSales=sales.reduce((sum,t)=>sum+Number(t.amount||0),0);
@@ -2726,43 +2755,6 @@
             const list=document.getElementById('products-list');
             list.innerHTML=products.length?products.map(p=>`<article class="rounded-xl border ${Number(p.stock||0)<=5?'border-amber-300 bg-amber-50/50':'border-slate-200 bg-white'} p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="font-bold text-sm">${productSafe(p.name)}</p><p class="text-xs text-slate-500 mt-1">ক্রয় ${productMoney(p.costPrice)} • বিক্রয় ${productMoney(p.salePrice)}</p><p class="text-xs mt-1 ${Number(p.stock||0)<=5?'font-bold text-amber-700':'text-slate-600'}">বর্তমান স্টক: ${Number(p.stock||0)} ${Number(p.stock||0)<=5?'• স্টক কম':''}</p></div><div class="flex gap-1 shrink-0"><button onclick="editProduct('${productSafe(p.id)}')" class="rounded-lg bg-violet-50 px-2 py-1 text-xs font-bold text-violet-700">এডিট</button><button onclick="deleteProduct('${productSafe(p.id)}')" class="rounded-lg bg-rose-50 px-2 py-1 text-xs font-bold text-rose-600">মুছুন</button></div></div></article>`).join(''):'<p class="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">এখনো কোনো পণ্য যোগ করা হয়নি</p>';
         }
-        window.resetProductManagement = function(){
-            const productTxCount=(appState.transactions||[]).filter(t=>
-                !!t.productId || t.type==='stock_purchase' || t.type==='stock_opening'
-            ).length;
-            const productCount=(appState.products||[]).length;
-            if(!productCount && !productTxCount){
-                renderProducts();
-                showToast('পণ্য ব্যবস্থাপনায় রিসেট করার মতো কোনো হিসাব নেই');
-                return;
-            }
-            openConfirmModal(
-                'পণ্য ব্যবস্থাপনার সব হিসাব রিসেট করবেন?',
-                `এই কাজের মাধ্যমে ${productCount}টি পণ্য এবং ${productTxCount}টি পণ্য-সংক্রান্ত লেনদেন মুছে যাবে। পণ্য বিক্রির বাকি সংশ্লিষ্ট কাস্টমারের বাকি থেকে বাদ যাবে। সাধারণ নগদ-বাকি, খরচ, মালিকের লেনদেন ও কাস্টমার অক্ষত থাকবে। এই কাজটি ফিরিয়ে আনা যাবে না।`,
-                async () => {
-                    const previousProducts=appState.products;
-                    const previousTransactions=appState.transactions;
-                    appState.products=[];
-                    appState.transactions=(appState.transactions||[]).filter(t=>
-                        !t.productId && t.type!=='stock_purchase' && t.type!=='stock_opening'
-                    );
-                    const saved=await saveLedgerToCloud();
-                    if(!saved){
-                        appState.products=previousProducts;
-                        appState.transactions=previousTransactions;
-                        renderProducts();
-                        renderAll();
-                        showToast('ক্লাউডে রিসেট সেভ হয়নি; আগের হিসাব ফিরিয়ে আনা হয়েছে');
-                        return;
-                    }
-                    resetProductForm();
-                    renderProducts();
-                    renderAll();
-                    showToast('পণ্য ব্যবস্থাপনার সব হিসাব রিসেট হয়েছে');
-                }
-            );
-        };
-
         window.openProductsPanel=function(){renderProducts();document.getElementById('sell-date').value=getTodayISO();const m=document.getElementById('modal-products-panel');m.classList.remove('hidden');m.classList.add('flex');};
         window.closeProductsPanel=function(){const m=document.getElementById('modal-products-panel');m.classList.add('hidden');m.classList.remove('flex');};
         window.saveProduct=async function(e){e.preventDefault();const name=document.getElementById('product-name').value.trim(),cost=Number(document.getElementById('product-cost').value),price=Number(document.getElementById('product-price').value),opening=Math.max(0,Math.floor(Number(document.getElementById('product-opening-stock').value)||0));if(!name||cost<0||price<0)return showToast('পণ্যের তথ্য সঠিকভাবে দিন');appState.products=Array.isArray(appState.products)?appState.products:[];if(editingProductId){const p=getProduct(editingProductId);if(p){p.name=name;p.costPrice=cost;p.salePrice=price;}showToast('পণ্যের তথ্য হালনাগাদ হয়েছে');}else{appState.products.push({id:'prd_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,costPrice:cost,salePrice:price,stock:opening,createdAt:Date.now()});if(opening>0)appState.transactions.push({id:'tx_'+Date.now(),type:'stock_opening',amount:0,productName:name,quantity:opening,date:getTodayISO(),createdAt:Date.now(),note:'প্রারম্ভিক স্টক'});showToast('নতুন পণ্য যোগ হয়েছে');}resetProductForm();await saveLedgerToCloud();renderProducts();renderAll();};
