@@ -68,6 +68,100 @@
                 border-radius: 0 !important;
             }
         }
+
+        /* Premium, calm dashboard refresh — visual layer only */
+        #app-shell > aside {
+            background: linear-gradient(165deg, #142b4a 0%, #183b5b 58%, #14504f 100%) !important;
+            box-shadow: 8px 0 28px rgba(15, 35, 60, .10);
+        }
+        #app-shell > div > header.md\:hidden {
+            background: linear-gradient(115deg, #142b4a 0%, #1b4262 62%, #17645f 100%) !important;
+        }
+        #app-shell main {
+            background: linear-gradient(180deg, #f3f6fb 0%, #f7f9fc 260px, #f7f9fc 100%) !important;
+        }
+        #app-shell .hidden.md\:flex.items-center.justify-between.bg-white {
+            background: rgba(255,255,255,.94) !important;
+            border-bottom-color: #e5ebf3 !important;
+            box-shadow: 0 4px 18px rgba(25, 45, 75, .035);
+            backdrop-filter: blur(12px);
+        }
+        #screen-home { gap: 1.35rem !important; }
+        #home-welcome-panel {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.13);
+            background: linear-gradient(112deg, #172f50 0%, #204c68 58%, #17665f 100%);
+            box-shadow: 0 14px 34px rgba(24, 55, 85, .13);
+        }
+        #home-welcome-panel:after {
+            content: "";
+            position: absolute;
+            width: 210px; height: 210px;
+            right: -65px; top: -105px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 50%;
+            box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 52px rgba(255,255,255,.025);
+            pointer-events: none;
+        }
+        #screen-home > .grid:nth-of-type(2) { gap: .85rem !important; }
+        #screen-home > .grid:nth-of-type(2) > div {
+            position: relative;
+            min-height: 116px;
+            padding: 1rem 1.05rem !important;
+            border: 1px solid #e7edf4 !important;
+            border-radius: 18px !important;
+            background: #fff !important;
+            box-shadow: 0 5px 18px rgba(25, 45, 75, .045) !important;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        #screen-home > .grid:nth-of-type(2) > div:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(25, 45, 75, .085) !important;
+        }
+        #screen-home > .grid:nth-of-type(2) > div:nth-child(1) { border-top: 3px solid #159b79 !important; }
+        #screen-home > .grid:nth-of-type(2) > div:nth-child(2) { border-top: 3px solid #e36b7b !important; }
+        #screen-home > .grid:nth-of-type(2) > div:nth-child(3) { border-top: 3px solid #d9a441 !important; }
+        #screen-home > .grid:nth-of-type(2) > div:nth-child(4) {
+            background: linear-gradient(135deg, #1b3555 0%, #24496a 100%) !important;
+            border: 1px solid #294b6c !important;
+            border-top: 3px solid #7eb7c5 !important;
+        }
+        #screen-home > .grid:nth-of-type(2) > div p[id^="home-"] {
+            letter-spacing: -.025em;
+            line-height: 1.35;
+            margin-top: .35rem;
+        }
+        #screen-home > .grid:nth-of-type(4) button {
+            min-height: 54px;
+            border-radius: 15px !important;
+            box-shadow: 0 6px 16px rgba(25,45,75,.09) !important;
+            letter-spacing: .01em;
+            transition: transform .18s ease, filter .18s ease;
+        }
+        #screen-home > .grid:nth-of-type(4) button:hover { transform: translateY(-2px); filter: brightness(1.04); }
+        #screen-home h2 {
+            color: #243b57 !important;
+            letter-spacing: -.01em;
+        }
+        #home-welcome-panel h2 { color: #fff !important; }
+        #recent-transactions-list > div {
+            border: 1px solid #e7edf4 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 4px 15px rgba(25,45,75,.04) !important;
+            transition: box-shadow .18s ease, transform .18s ease;
+        }
+        #recent-transactions-list > div:hover {
+            box-shadow: 0 8px 20px rgba(25,45,75,.075) !important;
+            transform: translateY(-1px);
+        }
+        @media (max-width: 767px) {
+            #screen-home { gap: 1.1rem !important; }
+            #home-welcome-panel { padding: 1.05rem !important; border-radius: 19px !important; }
+            #screen-home > .grid:nth-of-type(2) { gap: .65rem !important; }
+            #screen-home > .grid:nth-of-type(2) > div { min-height: 108px; padding: .85rem !important; border-radius: 16px !important; }
+            #screen-home > .grid:nth-of-type(2) > div p[id^="home-"] { font-size: 1.18rem !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased selection:bg-emerald-200">
@@ -335,6 +429,16 @@
 
                 <!-- ==================== SCREEN 1: HOME (হোম) ==================== -->
                 <section id="screen-home" class="space-y-5 md:space-y-6">
+                    <div id="home-welcome-panel" class="rounded-2xl px-5 py-4 md:px-6 md:py-5 text-white flex items-center justify-between gap-4">
+                        <div class="relative z-10 min-w-0">
+                            <p class="text-[11px] md:text-xs font-semibold tracking-wider text-white/70 mb-1">আপনার ব্যবসা, আপনার নিয়ন্ত্রণে</p>
+                            <h2 class="text-lg md:text-2xl font-bold text-white leading-tight">আজকের ব্যবসার সারসংক্ষেপ</h2>
+                            <p class="text-xs md:text-sm text-white/75 mt-1">বিক্রয়, বাকি ও খরচের হিসাব এক নজরে দেখুন</p>
+                        </div>
+                        <div class="relative z-10 hidden sm:flex w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-white/10 border border-white/15 items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 md:w-7 md:h-7 text-white/90" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 6-7"/></svg>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                         <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-emerald-100">
                             <div class="flex items-center justify-between mb-1">
