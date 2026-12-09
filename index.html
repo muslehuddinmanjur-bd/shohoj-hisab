@@ -745,14 +745,14 @@
                         <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
                             <h3 class="text-sm font-bold text-slate-700">ডেটা কন্ট্রোল</h3>
                             <p class="text-xs text-slate-500 leading-relaxed">
-                                আপনার সব হিসাব ক্লাউডে সেভ থাকে। নতুন করে শুরু করতে সব খালি করতে পারেন।
+                                হিসাবের লেনদেন রিসেট করুন। কাস্টমার, পণ্যের তালিকা, বর্তমান স্টক ও পণ্যের তথ্য অক্ষত থাকবে।
                             </p>
                             <div class="grid grid-cols-2 gap-2.5 pt-1">
                                 <button onclick="confirmAction('demo')" class="min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-3 py-2 text-xs font-bold transition">
                                     🔄 ডেমো ডেটা লোড করুন
                                 </button>
                                 <button onclick="confirmAction('clear')" class="min-h-[44px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl px-3 py-2 text-xs font-bold transition">
-                                    🗑️ সব খালি করুন (নতুন)
+                                    🧹 হিসাব রিসেট করুন
                                 </button>
                             </div>
                         </div>
@@ -2838,19 +2838,25 @@
                 );
             } else if (type === 'clear') {
                 openConfirmModal(
-                    'সব হিসাব খালি করবেন?',
-                    'সব কাস্টমার ও লেনদেন মুছে গিয়ে একদম নতুন খাতা তৈরি হবে।',
-                    async () => {
-                        appState = {
-                            shopName: appState.shopName,
-                            customers: [],
-                            transactions: [],
-                            businessNotes: [],
-                            products: []
-                        };
-                        await saveLedgerToCloud();
-                        renderAll();
-                        showToast('সব হিসাব খালি করা হয়েছে');
+                    'দোকানের হিসাব রিসেট করবেন?',
+                    'শুধু নগদ-বাকি, আয়-খরচ, মালিকের লেনদেন এবং পণ্য ক্রয়-বিক্রির পুরোনো হিসাব মুছে যাবে। কাস্টমার তালিকা, পণ্যের তালিকা, বর্তমান স্টক, একক, ক্রয়মূল্য, বিক্রয়মূল্য, মেয়াদ ও ব্যবসার নোট অক্ষত থাকবে।',
+                    () => {
+                        // দ্বিতীয় ধাপের নিশ্চিতকরণ: ভুল ক্লিকে যেন হিসাব মুছে না যায়।
+                        setTimeout(() => openConfirmModal(
+                            'শেষবারের মতো নিশ্চিত করুন',
+                            'আপনি কি নিশ্চিত? এই দোকানের সব পুরোনো লেনদেন স্থায়ীভাবে মুছে যাবে। পণ্যের বর্তমান স্টক পরিবর্তন হবে না।',
+                            async () => {
+                                if (!currentUser) {
+                                    showToast('রিসেট করতে আগে লগইন করুন');
+                                    return;
+                                }
+                                // Financial history is stored in transactions. Keep all master data and inventory intact.
+                                appState.transactions = [];
+                                await saveLedgerToCloud();
+                                renderAll();
+                                showToast('হিসাব রিসেট হয়েছে; পণ্য ও বর্তমান স্টক অক্ষত আছে');
+                            }
+                        ), 120);
                     }
                 );
             }
