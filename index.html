@@ -733,6 +733,24 @@
                         </div>
                     </div>
 
+                    <!-- Combined Receivables & Payables Summary -->
+                    <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div><h3 class="text-base font-extrabold text-slate-800">🤝 সম্মিলিত দেনা-পাওনা রিপোর্ট</h3><p class="text-xs text-slate-500 mt-1">কাস্টমারের কাছে পাওনা ও পাইকারের কাছে দেনা—বর্তমান অবস্থার সারসংক্ষেপ</p></div>
+                            <button type="button" onclick="renderDebtSummary()" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700">↻ হালনাগাদ</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="rounded-xl bg-emerald-50 p-3"><p class="text-xs text-emerald-800">কাস্টমারের কাছে মোট পাওনা</p><strong id="debt-customer-total" class="text-lg text-emerald-700">৳০</strong></div>
+                            <div class="rounded-xl bg-rose-50 p-3"><p class="text-xs text-rose-800">পাইকারের কাছে মোট দেনা</p><strong id="debt-supplier-total" class="text-lg text-rose-700">৳০</strong></div>
+                            <div class="rounded-xl bg-indigo-50 p-3"><p class="text-xs text-indigo-800">নিট দেনা-পাওনা</p><strong id="debt-net-position" class="text-lg text-indigo-800">৳০</strong><p id="debt-net-label" class="text-[10px] text-indigo-700 mt-1">হিসাব সমান</p></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-3">
+                            <section class="rounded-xl border border-emerald-100 p-3"><div class="flex items-center justify-between"><h4 class="font-bold text-sm text-emerald-800">কাস্টমারের কাছে পাওনা</h4><span id="debt-customer-count" class="text-xs text-slate-500">০ জন</span></div><div id="debt-customer-list" class="mt-2 space-y-2"></div></section>
+                            <section class="rounded-xl border border-rose-100 p-3"><div class="flex items-center justify-between"><h4 class="font-bold text-sm text-rose-800">পাইকারের কাছে দেনা</h4><span id="debt-supplier-count" class="text-xs text-slate-500">০ জন</span></div><div id="debt-supplier-list" class="mt-2 space-y-2"></div></section>
+                        </div>
+                        <p class="text-[10px] text-slate-500">এখানে বর্তমান বকেয়া দেখানো হয়; সময়ের ফিল্টার অনুযায়ী নয়। কাস্টমার বা পাইকারের নামে চাপ দিলে বিস্তারিত হিসাব খুলবে।</p>
+                    </div>
+
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <!-- Subscription Info Card -->
                         <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 space-y-2 shadow-sm">
@@ -2415,6 +2433,24 @@
             renderReports();
         };
 
+        window.renderDebtSummary = function() {
+            const customers = (appState.customers || []).map(c => ({item:c, balance:getCustomerBalance(c.id)})).filter(x => x.balance > 0.009).sort((a,b)=>b.balance-a.balance);
+            const suppliers = (appState.suppliers || []).map(s => ({item:s, balance:getSupplierBalance(s.id)})).filter(x => x.balance > 0.009).sort((a,b)=>b.balance-a.balance);
+            const receivable = customers.reduce((n,x)=>n+x.balance,0);
+            const payable = suppliers.reduce((n,x)=>n+x.balance,0);
+            const net = receivable-payable;
+            document.getElementById('debt-customer-total').textContent=formatTaka(receivable);
+            document.getElementById('debt-supplier-total').textContent=formatTaka(payable);
+            document.getElementById('debt-net-position').textContent=formatTaka(Math.abs(net));
+            document.getElementById('debt-net-label').textContent=net>0.009?'পাওনা বেশি':net< -0.009?'দেনা বেশি':'দেনা-পাওনা সমান';
+            document.getElementById('debt-customer-count').textContent=toBnNumber(customers.length)+' জন';
+            document.getElementById('debt-supplier-count').textContent=toBnNumber(suppliers.length)+' জন';
+            const cEl=document.getElementById('debt-customer-list');
+            const sEl=document.getElementById('debt-supplier-list');
+            cEl.innerHTML=customers.length?customers.map(x=>`<button type="button" onclick="openCustomerDetail('${productSafe(x.item.id)}')" class="w-full flex items-center justify-between gap-2 rounded-lg bg-emerald-50/70 px-3 py-2 text-left"><span class="min-w-0"><span class="block truncate text-xs font-bold text-slate-800">${productSafe(x.item.name)}</span><span class="block text-[10px] text-slate-500">${productSafe(x.item.phone||'')}</span></span><strong class="shrink-0 text-xs text-emerald-700">${formatTaka(x.balance)}</strong></button>`).join(''):'<p class="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">কোনো কাস্টমার বকেয়া নেই</p>';
+            sEl.innerHTML=suppliers.length?suppliers.map(x=>`<button type="button" onclick="showSupplierHistory('${productSafe(x.item.id)}')" class="w-full flex items-center justify-between gap-2 rounded-lg bg-rose-50/70 px-3 py-2 text-left"><span class="min-w-0"><span class="block truncate text-xs font-bold text-slate-800">${productSafe(x.item.name)}</span><span class="block text-[10px] text-slate-500">${productSafe(x.item.phone||'')}</span></span><strong class="shrink-0 text-xs text-rose-700">${formatTaka(x.balance)}</strong></button>`).join(''):'<p class="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">কোনো পাইকারি বকেয়া নেই</p>';
+        };
+
         function renderReports() {
             const today = getTodayISO();
             const sevenDaysAgo = getDaysAgoISO(6);
@@ -2467,6 +2503,7 @@
             const netEl = document.getElementById('rep-net-cash');
             netEl.textContent = formatTaka(netCash);
             netEl.className = netCash >= 0 ? 'text-2xl md:text-4xl font-bold text-emerald-400 mt-1' : 'text-2xl md:text-4xl font-bold text-rose-400 mt-1';
+            renderDebtSummary();
         }
 
         // --- Modals & Actions ---
