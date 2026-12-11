@@ -3153,6 +3153,101 @@
             }, 2400);
         }
 
+        // --- Fixed date display: DD/MM/YYYY (independent of browser locale) ---
+        function dateISOToDisplay(iso) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+        function dateDisplayToISO(value) {
+            const banglaDigits = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+            const v = String(value || '').trim().replace(/[০-৯]/g, ch => banglaDigits[ch]);
+            const match = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+            if (!match) return null;
+            const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+            const dt = new Date(Date.UTC(year, month - 1, day));
+            if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) return null;
+            return `${String(year).padStart(4,'0')}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        }
+        function installFixedDateDisplay(input) {
+            if (!input || input.dataset.fixedDateDisplay === '1' || input.type !== 'date') return;
+            input.dataset.fixedDateDisplay = '1';
+            const nativeGet = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').get;
+            const nativeSet = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+            const originalRequired = input.required;
+            const display = document.createElement('input');
+            display.type = 'text';
+            display.id = `${input.id || 'date'}-display`;
+            if (input.id) document.querySelectorAll(`label[for="${input.id}"]`).forEach(label => label.htmlFor = display.id);
+            display.className = input.className.replace(/\bhidden\b/g, '') + ' date-display-input';
+            display.placeholder = 'দিন/মাস/বছর (DD/MM/YYYY)';
+            display.inputMode = 'numeric';
+            display.autocomplete = 'off';
+            display.required = originalRequired;
+            display.setAttribute('aria-label', 'তারিখ (দিন/মাস/বছর)');
+            display.value = dateISOToDisplay(nativeGet.call(input));
+            input.required = false;
+            input.classList.add('hidden');
+            input.insertAdjacentElement('afterend', display);
+            Object.defineProperty(input, 'value', {
+                configurable: true,
+                get() { return nativeGet.call(this); },
+                set(v) {
+                    nativeSet.call(this, v);
+                    if (display.isConnected) {
+                        display.value = dateISOToDisplay(nativeGet.call(this));
+                        display.setCustomValidity('');
+                    }
+                }
+            });
+            display.addEventListener('input', () => {
+                const raw = display.value.trim();
+                if (!raw) {
+                    nativeSet.call(input, '');
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    display.setCustomValidity(originalRequired ? 'তারিখ লিখুন।' : '');
+                    return;
+                }
+                const iso = dateDisplayToISO(raw);
+                if (iso) {
+                    nativeSet.call(input, iso);
+                    display.setCustomValidity('');
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                } else {
+                    display.setCustomValidity('তারিখ দিন/মাস/বছর ফরম্যাটে লিখুন; যেমন ১১/১২/২০২৬।');
+                }
+            });
+            display.addEventListener('blur', () => {
+                if (!display.value.trim()) {
+                    nativeSet.call(input, '');
+                    display.setCustomValidity(originalRequired ? 'তারিখ লিখুন।' : '');
+                    return;
+                }
+                const iso = dateDisplayToISO(display.value);
+                if (iso) {
+                    nativeSet.call(input, iso);
+                    display.value = dateISOToDisplay(iso);
+                    display.setCustomValidity('');
+                }
+            });
+        }
+        function installAllFixedDateDisplays(root = document) {
+            root.querySelectorAll('input[type="date"]').forEach(installFixedDateDisplay);
+        }
+        installAllFixedDateDisplays();
+        const fixedDateObserver = new MutationObserver(records => {
+            for (const record of records) {
+                for (const node of record.addedNodes) {
+                    if (node.nodeType === 1) {
+                        if (node.matches?.('input[type="date"]')) installFixedDateDisplay(node);
+                        installAllFixedDateDisplays(node);
+                    }
+                }
+            }
+        });
+        fixedDateObserver.observe(document.body, { childList: true, subtree: true });
+
         // --- Auth Listener ---
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
