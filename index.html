@@ -716,7 +716,7 @@
 
                             <div id="report-monthly-picker-wrap" class="hidden">
                                 <label class="mb-1 block text-xs font-bold text-slate-700">মাস বেছে নিন</label>
-                                <input type="month" id="report-download-month"
+                                <input type="month" lang="en-GB" id="report-download-month"
                                     class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">
                             </div>
 
@@ -1214,7 +1214,6 @@
 
         const TRIAL_DAYS = 30;
         const OWNER_PHONE = "01841190881";
-        const OWNER_UID = "ZXiKRKIxfhPy7CSnXwokIH6dHmG3";
         const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
         const app = initializeApp(firebaseConfig);
@@ -1322,8 +1321,8 @@
 
         // --- Owner Control Functions ---
         function isOwnerAccount(user, userSubMeta) {
-            // Keep the app-side owner check aligned with the Firestore Rules UID check.
-            return !!user && user.uid === OWNER_UID;
+            const rawPhone = userSubMeta?.phone || user?.phoneNumber || '';
+            return normalizeBdPhone(rawPhone) === OWNER_PHONE;
         }
 
         async function loadAllUsersForOwner() {
@@ -1554,89 +1553,70 @@
             const selectedDate = document.getElementById('report-download-date')?.value || getTodayISO();
             const selectedMonth = document.getElementById('report-download-month')?.value || getTodayISO().slice(0, 7);
 
-            const customerMap = Object.fromEntries((appState.customers || []).map(c => [c.id, c.name]));
-            const supplierMap = Object.fromEntries((appState.suppliers || []).map(s => [s.id, s.name]));
+            const customerMap = {};
+            (appState.customers || []).forEach(c => {
+                customerMap[c.id] = c.name;
+            });
+
             const filtered = (appState.transactions || [])
                 .filter(t => {
                     if (!t.date) return false;
-                    return mode === 'monthly' ? t.date.startsWith(selectedMonth) : t.date === selectedDate;
+                    return mode === 'monthly'
+                        ? t.date.startsWith(selectedMonth)
+                        : t.date === selectedDate;
                 })
                 .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-            const summary = {
-                totalCashSale: 0, totalBaki: 0, totalJoma: 0, totalExpense: 0,
-                totalStockPurchases: 0, paidAtPurchase: 0, supplierPayments: 0,
-                supplierCreditAdded: 0, ownerIn: 0, ownerOut: 0, netCash: 0
-            };
+            let totalCashSale = 0;
+            let totalBaki = 0;
+            let totalJoma = 0;
+            let totalExpense = 0;
+            let stockPurchases = 0;
 
             const rows = filtered.map(t => {
-                const amount = Number(t.amount) || 0;
-                let typeLabel = 'অন্যান্য লেনদেন';
+                const amt = Number(t.amount) || 0;
+                let typeLabel = '';
                 let partyOrCat = '-';
-                let cashImpact = 0;
 
                 if (t.type === 'cash_sale') {
                     typeLabel = 'নগদ বিক্রি';
-                    summary.totalCashSale += amount;
-                    cashImpact = amount;
-                    partyOrCat = t.productName || '-';
+                    totalCashSale += amt;
                 } else if (t.type === 'baki') {
                     typeLabel = 'নতুন বাকি';
-                    summary.totalBaki += amount;
+                    totalBaki += amt;
                     partyOrCat = customerMap[t.customerId] || 'কাস্টমার';
                 } else if (t.type === 'joma') {
                     typeLabel = 'বাকি জমা';
-                    summary.totalJoma += amount;
-                    cashImpact = amount;
+                    totalJoma += amt;
                     partyOrCat = customerMap[t.customerId] || 'কাস্টমার';
                 } else if (t.type === 'stock_purchase') {
-                    typeLabel = 'পণ্য ক্রয়';
-                    summary.totalStockPurchases += amount;
-                    const paid = Number.isFinite(Number(t.paidAmount))
-                        ? Math.max(0, Number(t.paidAmount))
-                        : ((t.paymentMode || 'cash') === 'cash' ? amount : 0);
-                    const due = Number.isFinite(Number(t.dueAmount))
-                        ? Math.max(0, Number(t.dueAmount))
-                        : Math.max(0, amount - paid);
-                    summary.paidAtPurchase += paid;
-                    summary.supplierCreditAdded += due;
-                    cashImpact = -paid;
-                    partyOrCat = supplierMap[t.supplierId] || 'পাইকার নির্ধারিত নয়';
-                } else if (t.type === 'supplier_payment') {
-                    typeLabel = 'পাইকারকে পরিশোধ';
-                    summary.supplierPayments += amount;
-                    cashImpact = -amount;
-                    partyOrCat = supplierMap[t.supplierId] || 'পাইকার';
+                    typeLabel = 'পণ্য ক্রয়'; stockPurchases += amt; partyOrCat = t.note || 'স্টক ক্রয়';
                 } else if (t.type === 'expense') {
                     typeLabel = 'খরচ';
-                    summary.totalExpense += amount;
-                    cashImpact = -amount;
+                    totalExpense += amt;
                     partyOrCat = t.category || 'সাধারণ খরচ';
-                } else if (t.type === 'owner_in') {
-                    typeLabel = 'মালিক দিয়েছে';
-                    summary.ownerIn += amount;
-                    cashImpact = amount;
-                } else if (t.type === 'owner_out') {
-                    typeLabel = 'মালিক নিয়েছে';
-                    summary.ownerOut += amount;
-                    cashImpact = -amount;
-                } else if (t.type === 'stock_opening') {
-                    typeLabel = 'প্রারম্ভিক স্টক';
-                    partyOrCat = t.productName || 'পণ্য';
                 }
 
                 return {
-                    date: t.date, typeLabel, partyOrCat, note: t.note || '',
-                    amount, cashImpact
+                    date: t.date,
+                    typeLabel,
+                    partyOrCat,
+                    note: t.note || '',
+                    amount: amt
                 };
             });
 
-            summary.netCash = summary.totalCashSale + summary.totalJoma + summary.ownerIn
-                - summary.totalExpense - summary.paidAtPurchase - summary.supplierPayments - summary.ownerOut;
-
             const periodLabel = mode === 'monthly' ? `মাস: ${selectedMonth}` : `তারিখ: ${selectedDate}`;
             const fileSlug = mode === 'monthly' ? `monthly-report-${selectedMonth}` : `daily-report-${selectedDate}`;
-            return { shopName: appState.shopName || 'সহজ হিসাব', periodLabel, fileSlug, rows, summary };
+            const netCash = (totalCashSale + totalJoma) - totalExpense - stockPurchases;
+
+            return {
+                shopName: appState.shopName || 'সহজ হিসাব',
+                periodLabel,
+                fileSlug,
+                rows,
+                summary: { totalCashSale, totalBaki, totalJoma, totalExpense, stockPurchases, netCash }
+            };
         }
 
         window.downloadReportCSV = function () {
@@ -1651,25 +1631,19 @@
             const lines = [
                 [escapeCsv(report.shopName), escapeCsv(report.periodLabel)].join(','),
                 '',
-                ['তারিখ', 'ধরন', 'কাস্টমার / পাইকার / খাত', 'বিবরণ', 'লেনদেনের টাকা', 'নগদ প্রবাহে প্রভাব'].map(escapeCsv).join(',')
+                ['তারিখ', 'ধরন', 'কাস্টমার / খাত', 'বিবরণ', 'টাকা'].map(escapeCsv).join(',')
             ];
 
             report.rows.forEach(r => {
-                lines.push([r.date, r.typeLabel, r.partyOrCat, r.note, r.amount, r.cashImpact].map(escapeCsv).join(','));
+                lines.push([r.date, r.typeLabel, r.partyOrCat, r.note, r.amount].map(escapeCsv).join(','));
             });
 
             lines.push('');
             lines.push(['মোট নগদ বিক্রি', report.summary.totalCashSale].map(escapeCsv).join(','));
-            lines.push(['মোট নতুন বাকি (নগদ প্রবাহে যোগ নয়)', report.summary.totalBaki].map(escapeCsv).join(','));
+            lines.push(['মোট নতুন বাকি', report.summary.totalBaki].map(escapeCsv).join(','));
             lines.push(['মোট বাকি জমা', report.summary.totalJoma].map(escapeCsv).join(','));
-            lines.push(['মোট পণ্য ক্রয়', report.summary.totalStockPurchases].map(escapeCsv).join(','));
-            lines.push(['ক্রয়ের সময় নগদ পরিশোধ', report.summary.paidAtPurchase].map(escapeCsv).join(','));
-            lines.push(['এই সময়ে নতুন পাইকারি বাকি', report.summary.supplierCreditAdded].map(escapeCsv).join(','));
-            lines.push(['পাইকারকে পরবর্তী পরিশোধ', report.summary.supplierPayments].map(escapeCsv).join(','));
             lines.push(['মোট খরচ', report.summary.totalExpense].map(escapeCsv).join(','));
-            lines.push(['মালিক দিয়েছে', report.summary.ownerIn].map(escapeCsv).join(','));
-            lines.push(['মালিক নিয়েছে', report.summary.ownerOut].map(escapeCsv).join(','));
-            lines.push(['নিট নগদ প্রবাহ', report.summary.netCash].map(escapeCsv).join(','));
+            lines.push(['নিট নগদ হাতে', report.summary.netCash].map(escapeCsv).join(','));
 
             const csvContent = '\uFEFF' + lines.join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1705,7 +1679,6 @@
                     <td>${r.partyOrCat}</td>
                     <td>${r.note || '-'}</td>
                     <td style="text-align:right;font-weight:bold;">${r.amount.toLocaleString('en-IN')} ৳</td>
-                    <td style="text-align:right;font-weight:bold;color:${r.cashImpact < 0 ? '#be123c' : r.cashImpact > 0 ? '#047857' : '#64748b'};">${r.cashImpact > 0 ? '+' : ''}${r.cashImpact.toLocaleString('en-IN')} ৳</td>
                 </tr>
             `).join('');
 
@@ -1720,7 +1693,6 @@
                         h2 { margin: 0 0 4px; color: #065f46; }
                         p { margin: 0 0 16px; color: #475569; font-size: 13px; }
                         .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
-                        @media print { body { padding: 10px; } .summary { grid-template-columns: repeat(3, 1fr); } }
                         .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
                         .box small { display: block; color: #64748b; font-size: 11px; }
                         .box strong { font-size: 15px; }
@@ -1731,18 +1703,12 @@
                 </head>
                 <body>
                     <h2>${report.shopName}</h2>
-                    <p>${report.periodLabel} • নিট নগদ প্রবাহ: ${report.summary.netCash.toLocaleString('en-IN')} ৳</p>
+                    <p>${report.periodLabel} • নিট নগদ হাতে: ${report.summary.netCash.toLocaleString('en-IN')} ৳</p>
                     <div class="summary">
                         <div class="box"><small>নগদ বিক্রি</small><strong>${report.summary.totalCashSale.toLocaleString('en-IN')} ৳</strong></div>
                         <div class="box"><small>নতুন বাকি</small><strong>${report.summary.totalBaki.toLocaleString('en-IN')} ৳</strong></div>
                         <div class="box"><small>বাকি জমা</small><strong>${report.summary.totalJoma.toLocaleString('en-IN')} ৳</strong></div>
                         <div class="box"><small>মোট খরচ</small><strong>${report.summary.totalExpense.toLocaleString('en-IN')} ৳</strong></div>
-                        <div class="box"><small>মোট পণ্য ক্রয়</small><strong>${report.summary.totalStockPurchases.toLocaleString('en-IN')} ৳</strong></div>
-                        <div class="box"><small>ক্রয়ের সময় নগদ পরিশোধ</small><strong>${report.summary.paidAtPurchase.toLocaleString('en-IN')} ৳</strong></div>
-                        <div class="box"><small>পাইকারকে পরবর্তী পরিশোধ</small><strong>${report.summary.supplierPayments.toLocaleString('en-IN')} ৳</strong></div>
-                        <div class="box"><small>মালিক দিয়েছে</small><strong>${report.summary.ownerIn.toLocaleString('en-IN')} ৳</strong></div>
-                        <div class="box"><small>মালিক নিয়েছে</small><strong>${report.summary.ownerOut.toLocaleString('en-IN')} ৳</strong></div>
-                        <div class="box"><small>নিট নগদ প্রবাহ</small><strong>${report.summary.netCash.toLocaleString('en-IN')} ৳</strong></div>
                     </div>
                     <table>
                         <thead>
@@ -1751,8 +1717,7 @@
                                 <th>ধরন</th>
                                 <th>কাস্টমার / খাত</th>
                                 <th>বিবরণ</th>
-                                <th style="text-align:right;">লেনদেনের টাকা</th>
-                                <th style="text-align:right;">নগদ প্রবাহে প্রভাব</th>
+                                <th style="text-align:right;">টাকা</th>
                             </tr>
                         </thead>
                         <tbody>${tableRows}</tbody>
@@ -2053,25 +2018,20 @@
         };
 
         async function saveLedgerToCloud() {
-            if (!currentUser) {
-                showToast('লগইন পাওয়া যায়নি; হিসাব সেভ হয়নি');
-                throw new Error('No authenticated user for cloud save');
-            }
+            if (!currentUser) return;
             if (isSubscriptionExpired()) {
                 evaluateAccessScreen();
                 showToast('মেয়াদ শেষ হওয়ায় নতুন হিসাব সেভ করা যাবে না');
-                throw new Error('Subscription inactive; cloud save blocked');
+                return;
             }
             try {
                 await updateDoc(doc(db, 'users', currentUser.uid), {
                     shopName: appState.shopName,
                     ledger: appState
                 });
-                return true;
             } catch (err) {
                 console.error('Cloud save error:', err);
-                showToast('ক্লাউডে সেভ হয়নি। ইন্টারনেট ও Firebase Rules যাচাই করুন।');
-                throw err;
+                showToast('ক্লাউডে সেভ করতে সমস্যা হচ্ছে');
             }
         }
 
