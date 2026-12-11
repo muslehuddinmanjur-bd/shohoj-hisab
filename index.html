@@ -539,6 +539,24 @@
                         </div>
                     </div>
 
+                    <!-- Mobile owner transactions: available on dashboard, matching desktop sidebar actions -->
+                    <div id="mobile-owner-transactions" class="md:hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-700">মালিকের হিসাব</h2>
+                                <p class="text-[11px] text-slate-400 mt-0.5">মালিকের দেওয়া ও নেওয়া টাকার হিসাব</p>
+                            </div>
+                            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-lg">📒</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="openOwnerCashModal('owner_in')" class="min-h-[46px] rounded-xl bg-sky-600 active:bg-sky-700 text-white text-xs font-bold px-2 py-2 shadow-sm">＋ মালিক দিয়েছে</button>
+                            <button type="button" onclick="openOwnerCashModal('owner_out')" class="min-h-[46px] rounded-xl bg-orange-600 active:bg-orange-700 text-white text-xs font-bold px-2 py-2 shadow-sm">− মালিক নিয়েছে</button>
+                        </div>
+                        <button type="button" onclick="openOwnerTransactions()" id="mobile-nav-owner-transactions" class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50 active:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-2">
+                            📒 মালিকের সাথে লেনদেন দেখুন <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+
                     <div id="home-shortcuts" class="grid grid-cols-2 gap-3 md:gap-4">
                         <button onclick="openBusinessNotes()" class="home-shortcut home-shortcut-notes">
                             <span class="home-shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 4h8l4 4v12H4V4h4Zm8 0v4h4M8 12h8M8 16h6"/></svg></span>
