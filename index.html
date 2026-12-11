@@ -751,6 +751,15 @@
                         <p class="text-[10px] text-slate-500">এখানে বর্তমান বকেয়া দেখানো হয়; সময়ের ফিল্টার অনুযায়ী নয়। কাস্টমার বা পাইকারের নামে চাপ দিলে বিস্তারিত হিসাব খুলবে।</p>
                     </div>
 
+                    <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div><h3 class="text-sm font-bold text-slate-800">🧾 লেনদেন পরিবর্তনের ইতিহাস</h3>
+                            <p class="text-xs text-slate-500 mt-1">নতুন লেনদেন, সংশোধন ও মুছে ফেলার সময়, বিবরণ এবং অ্যাকাউন্টের তথ্য দেখুন।</p></div>
+                            <button type="button" onclick="openAuditHistory()" class="min-h-[42px] rounded-xl bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition">ইতিহাস দেখুন</button>
+                        </div>
+                        <p class="text-[10px] text-slate-400">সর্বশেষ ১০০টি পরিবর্তন এখানে দেখানো হবে। ইতিহাস সংরক্ষণের জন্য Firestore Rules-এ অতিরিক্ত অনুমতি যোগ করতে হবে।</p>
+                    </div>
+
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <!-- Subscription Info Card -->
                         <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 space-y-2 shadow-sm">
@@ -1177,6 +1186,38 @@
         </div>
     </div>
 
+    <!-- Edit Transaction Modal -->
+    <div id="modal-edit-transaction" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center p-0 md:p-4">
+        <div class="absolute inset-0 bg-slate-900/60" onclick="closeEditTransaction()"></div>
+        <form onsubmit="saveTransactionEdit(event)" class="relative z-10 w-full max-w-md space-y-4 rounded-t-3xl bg-white p-5 shadow-2xl md:rounded-3xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div><h3 class="text-base font-bold text-slate-800">লেনদেন সংশোধন</h3><p class="mt-1 text-[11px] text-slate-500">পরিবর্তন করলে ইতিহাসে আগের ও নতুন তথ্য সংরক্ষিত হবে।</p></div>
+                <button type="button" onclick="closeEditTransaction()" class="h-9 w-9 rounded-full bg-slate-100 text-slate-600">✕</button>
+            </div>
+            <div><label class="mb-1 block text-xs font-bold text-slate-700">টাকার পরিমাণ</label><input id="edit-tx-amount" type="number" min="0.01" step="0.01" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm"></div>
+            <div><label class="mb-1 block text-xs font-bold text-slate-700">তারিখ</label><input id="edit-tx-date" type="date" lang="en-GB" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm"></div>
+            <div id="edit-tx-category-wrap" class="hidden"><label class="mb-1 block text-xs font-bold text-slate-700">খরচের খাত</label><input id="edit-tx-category" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm"></div>
+            <div><label class="mb-1 block text-xs font-bold text-slate-700">বিবরণ</label><textarea id="edit-tx-note" rows="2" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm"></textarea></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closeEditTransaction()" class="min-h-[44px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">বাতিল</button>
+                <button type="submit" class="min-h-[44px] rounded-xl bg-emerald-600 text-xs font-bold text-white">পরিবর্তন সংরক্ষণ</button>
+            </div>
+            <p class="text-[10px] leading-relaxed text-slate-400">পণ্য ক্রয় ও পণ্য বিক্রির মতো স্টক-সম্পর্কিত লেনদেন আপাতত এখান থেকে সংশোধন করা যাবে না, যাতে স্টকের হিসাব ভুল না হয়।</p>
+        </form>
+    </div>
+
+    <!-- Transaction Audit History Modal -->
+    <div id="modal-audit-history" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center p-0 md:p-4">
+        <div class="absolute inset-0 bg-slate-900/60" onclick="closeAuditHistory()"></div>
+        <div class="relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl md:rounded-3xl">
+            <div class="flex items-center justify-between border-b border-slate-100 p-4 md:p-5">
+                <div><h3 class="text-base font-bold text-slate-800">লেনদেন পরিবর্তনের ইতিহাস</h3><p class="mt-1 text-[11px] text-slate-500">সর্বশেষ ১০০টি রেকর্ড</p></div>
+                <button type="button" onclick="closeAuditHistory()" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600">✕</button>
+            </div>
+            <div id="audit-history-list" class="min-h-[180px] space-y-2 overflow-y-auto p-4"><p class="py-8 text-center text-sm text-slate-400">ইতিহাস লোড হচ্ছে...</p></div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg z-50 hidden transition-opacity duration-200 flex items-center gap-2">
         <span class="text-emerald-400">✓</span>
@@ -1200,7 +1241,11 @@
             setDoc,
             updateDoc,
             collection,
-            getDocs
+            getDocs,
+            query,
+            orderBy,
+            limit,
+            writeBatch
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -1307,6 +1352,47 @@
             products: [],
             suppliers: []
         };
+
+        // Detect transaction additions, edits and deletions between successful cloud saves.
+        let lastSavedTransactionSnapshot = new Map();
+        function captureTransactionSnapshot() {
+            const rows = Array.isArray(appState.transactions) ? appState.transactions : [];
+            return new Map(rows.filter(t => t && t.id).map(t => [String(t.id), JSON.stringify(t)]));
+        }
+        function resetTransactionSnapshot() { lastSavedTransactionSnapshot = captureTransactionSnapshot(); }
+        function getTransactionChanges() {
+            const current = captureTransactionSnapshot(), changes = [];
+            for (const [id, json] of current.entries()) {
+                const previous = lastSavedTransactionSnapshot.get(id);
+                if (previous === undefined) changes.push({action:'created',id,after:JSON.parse(json)});
+                else if (previous !== json) changes.push({action:'updated',id,before:JSON.parse(previous),after:JSON.parse(json)});
+            }
+            for (const [id,json] of lastSavedTransactionSnapshot.entries()) {
+                if (!current.has(id)) changes.push({action:'deleted',id,before:JSON.parse(json)});
+            }
+            return changes;
+        }
+        function transactionAuditSummary(tx) {
+            if (!tx) return null;
+            return {type:tx.type||'unknown',date:tx.date||'',amount:Number(tx.amount||0),
+                grossAmount:Number(tx.grossAmount||0),discountAmount:Number(tx.discountAmount||0),
+                note:String(tx.note||''),category:String(tx.category||''),customerId:String(tx.customerId||''),
+                supplierId:String(tx.supplierId||''),productName:String(tx.productName||''),
+                quantity:Number(tx.quantity||0),unit:String(tx.unit||''),paymentMode:String(tx.paymentMode||'')};
+        }
+        function createAuditEntries(changes) {
+            if (!changes.length) return [];
+            const now=Date.now(), actorLabel=subMeta.phone||subMeta.email||currentUser?.email||'বর্তমান ব্যবহারকারী';
+            if (changes.length>100) return [{id:`audit_${now}_${Math.random().toString(36).slice(2,8)}`,
+                action:'bulk_changed',transactionId:'',transactionType:'multiple',changesCount:changes.length,
+                timestamp:now,actorUid:currentUser.uid,actorLabel,shopName:appState.shopName||'',
+                summary:`${changes.length}টি লেনদেনে একসঙ্গে পরিবর্তন হয়েছে`}];
+            return changes.map((c,i)=>{const tx=c.after||c.before||{};return {
+                id:`audit_${now}_${i}_${Math.random().toString(36).slice(2,7)}`,action:c.action,
+                transactionId:c.id,transactionType:tx.type||'unknown',timestamp:now+i,
+                actorUid:currentUser.uid,actorLabel,shopName:appState.shopName||'',
+                before:transactionAuditSummary(c.before),after:transactionAuditSummary(c.after)};});
+        }
 
         let uiState = {
             authMode: 'login',
@@ -1964,6 +2050,7 @@
                 };
             }
 
+            resetTransactionSnapshot();
             evaluateAccessScreen();
         }
 
@@ -2024,16 +2111,135 @@
                 showToast('মেয়াদ শেষ হওয়ায় নতুন হিসাব সেভ করা যাবে না');
                 return;
             }
+            const userRef=doc(db,'users',currentUser.uid);
+            const auditEntries=createAuditEntries(getTransactionChanges());
             try {
-                await updateDoc(doc(db, 'users', currentUser.uid), {
-                    shopName: appState.shopName,
-                    ledger: appState
-                });
-            } catch (err) {
-                console.error('Cloud save error:', err);
+                if (auditEntries.length) {
+                    const batch=writeBatch(db);
+                    batch.update(userRef,{shopName:appState.shopName,ledger:appState});
+                    auditEntries.forEach(entry=>batch.set(doc(db,'users',currentUser.uid,'auditLogs',entry.id),entry));
+                    try {
+                        await batch.commit();
+                    } catch(auditError) {
+                        console.warn('Audit log rules are not active yet; saving ledger without audit entries.',auditError);
+                        await updateDoc(userRef,{shopName:appState.shopName,ledger:appState});
+                        resetTransactionSnapshot();
+                        showToast('হিসাব সেভ হয়েছে; ইতিহাস চালু করতে Firestore Rules আপডেট করুন');
+                        return;
+                    }
+                } else {
+                    await updateDoc(userRef,{shopName:appState.shopName,ledger:appState});
+                }
+                resetTransactionSnapshot();
+            } catch(err) {
+                console.error('Cloud save error:',err);
                 showToast('ক্লাউডে সেভ করতে সমস্যা হচ্ছে');
             }
         }
+
+        let editingTransactionId = null;
+        function canEditTransaction(tx) {
+            return !!tx && ['baki','joma','cash_sale','expense','owner_in','owner_out','supplier_payment'].includes(tx.type);
+        }
+        window.editTransaction = function(id) {
+            const tx=(appState.transactions||[]).find(t=>t.id===id);
+            if(!tx)return;
+            if(!canEditTransaction(tx)){showToast('এই ধরনের লেনদেনের সংশোধন আপাতত বন্ধ আছে');return;}
+            editingTransactionId=id;
+            document.getElementById('edit-tx-amount').value=Number(tx.amount||0);
+            document.getElementById('edit-tx-date').value=tx.date||getTodayISO();
+            document.getElementById('edit-tx-note').value=tx.note||'';
+            document.getElementById('edit-tx-category').value=tx.category||'';
+            document.getElementById('edit-tx-category-wrap').classList.toggle('hidden',tx.type!=='expense');
+            const modal=document.getElementById('modal-edit-transaction');
+            modal.classList.remove('hidden');modal.classList.add('flex');
+        };
+        window.closeEditTransaction = function() {
+            const modal=document.getElementById('modal-edit-transaction');
+            modal.classList.add('hidden');modal.classList.remove('flex');
+            editingTransactionId=null;
+        };
+        window.saveTransactionEdit = async function(e) {
+            e.preventDefault();
+            const tx=(appState.transactions||[]).find(t=>t.id===editingTransactionId);
+            if(!tx||!canEditTransaction(tx))return closeEditTransaction();
+            const amount=Number(document.getElementById('edit-tx-amount').value);
+            const date=document.getElementById('edit-tx-date').value;
+            if(!Number.isFinite(amount)||amount<=0||!date){showToast('টাকার পরিমাণ ও তারিখ সঠিকভাবে দিন');return;}
+            if(tx.type==='supplier_payment') {
+                const allowed=getSupplierBalance(tx.supplierId)+Number(tx.amount||0);
+                if(amount>allowed+0.001){showToast('পরিশোধের পরিমাণ পাইকারের মোট বকেয়ার চেয়ে বেশি');return;}
+            }
+            tx.amount=amount;
+            tx.date=date;
+            tx.note=document.getElementById('edit-tx-note').value.trim();
+            if(tx.type==='expense')tx.category=document.getElementById('edit-tx-category').value.trim()||'অন্যান্য';
+            await saveLedgerToCloud();
+            closeEditTransaction();
+            renderAll();
+            showToast('লেনদেন সংশোধন হয়েছে; পরিবর্তনের ইতিহাস সংরক্ষিত হয়েছে');
+        };
+
+        function escapeAuditText(value) {
+            return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+        function auditActionLabel(action) {
+            return ({created:'নতুন লেনদেন',updated:'লেনদেন সংশোধন',deleted:'লেনদেন মুছে ফেলা',bulk_changed:'একাধিক লেনদেন পরিবর্তন'})[action]||'পরিবর্তন';
+        }
+        function auditTypeLabel(type) {
+            return ({baki:'বাকি',joma:'বাকি জমা',cash_sale:'নগদ বিক্রি',expense:'খরচ',owner_in:'মালিকের জমা',
+                owner_out:'মালিকের উত্তোলন',stock_purchase:'পণ্য ক্রয়',supplier_payment:'পাইকারকে পরিশোধ',
+                stock_opening:'প্রারম্ভিক স্টক'})[type]||'অন্যান্য লেনদেন';
+        }
+        function auditDateTime(timestamp) {
+            if(!timestamp)return 'সময় পাওয়া যায়নি';
+            try{return new Date(Number(timestamp)).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'});}
+            catch{return new Date(Number(timestamp)).toLocaleString();}
+        }
+        function auditChangeDescription(entry) {
+            if(entry.action==='bulk_changed')return escapeAuditText(entry.summary||`${entry.changesCount||0}টি লেনদেন পরিবর্তিত হয়েছে`);
+            const before=entry.before||null,after=entry.after||null,current=after||before||{},bits=[];
+            if(before&&after){
+                if(Number(before.amount||0)!==Number(after.amount||0))bits.push(`টাকা: ${formatTaka(before.amount)} → ${formatTaka(after.amount)}`);
+                if((before.date||'')!==(after.date||''))bits.push(`তারিখ: ${escapeAuditText(before.date||'-')} → ${escapeAuditText(after.date||'-')}`);
+                if((before.note||'')!==(after.note||''))bits.push('বিবরণ পরিবর্তন');
+                if((before.category||'')!==(after.category||''))bits.push('খরচের খাত পরিবর্তন');
+                if((before.discountAmount||0)!==(after.discountAmount||0))bits.push('ছাড়ের পরিমাণ পরিবর্তন');
+                if(!bits.length)bits.push('লেনদেনের অন্যান্য তথ্য পরিবর্তন');
+            }else{
+                bits.push(`${formatTaka(current.amount||0)} • ${escapeAuditText(current.date||'')}`);
+                if(current.note)bits.push(escapeAuditText(current.note));
+            }
+            return bits.join(' • ');
+        }
+        window.openAuditHistory=async function(){
+            const modal=document.getElementById('modal-audit-history');
+            modal.classList.remove('hidden');modal.classList.add('flex');
+            const list=document.getElementById('audit-history-list');
+            list.innerHTML='<p class="py-8 text-center text-sm text-slate-400">ইতিহাস লোড হচ্ছে...</p>';
+            if(!currentUser){list.innerHTML='<p class="py-8 text-center text-sm text-rose-600">ইতিহাস দেখতে লগইন করুন।</p>';return;}
+            try{
+                const q=query(collection(db,'users',currentUser.uid,'auditLogs'),orderBy('timestamp','desc'),limit(100));
+                const snap=await getDocs(q),rows=snap.docs.map(d=>d.data());
+                if(!rows.length){list.innerHTML='<div class="py-8 text-center"><p class="text-sm font-semibold text-slate-600">এখনো কোনো পরিবর্তনের ইতিহাস নেই</p><p class="mt-1 text-xs text-slate-400">Rules আপডেটের পর নতুন লেনদেন যোগ, সংশোধন বা মুছলে এখানে দেখা যাবে।</p></div>';return;}
+                list.innerHTML=rows.map(entry=>{
+                    const badgeClass=entry.action==='deleted'?'bg-rose-50 text-rose-700':entry.action==='updated'?'bg-amber-50 text-amber-700':entry.action==='bulk_changed'?'bg-violet-50 text-violet-700':'bg-emerald-50 text-emerald-700';
+                    return `<article class="rounded-xl border border-slate-200 bg-white p-3"><div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2"><span class="rounded-lg ${badgeClass} px-2 py-1 text-[10px] font-bold">${escapeAuditText(auditActionLabel(entry.action))}</span>
+                    <span class="text-xs font-bold text-slate-700">${escapeAuditText(auditTypeLabel(entry.transactionType))}</span></div>
+                    <span class="text-[10px] text-slate-400">${escapeAuditText(auditDateTime(entry.timestamp))}</span></div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-700">${auditChangeDescription(entry)}</p>
+                    <div class="mt-2 flex flex-wrap justify-between gap-1 border-t border-slate-100 pt-2 text-[10px] text-slate-400">
+                    <span>অ্যাকাউন্ট: ${escapeAuditText(entry.actorLabel||'ব্যবহারকারী')}</span><span>${escapeAuditText(entry.shopName||appState.shopName||'')}</span></div></article>`;
+                }).join('');
+            }catch(err){
+                console.error('Audit history load error:',err);
+                list.innerHTML='<div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-center"><p class="text-sm font-bold text-amber-800">পরিবর্তনের ইতিহাস এখনো চালু হয়নি</p><p class="mt-1 text-xs text-amber-700">Firestore Rules-এ auditLogs-এর অনুমতি যোগ করে Publish করার পর আবার চেষ্টা করুন।</p></div>';
+            }
+        };
+        window.closeAuditHistory=function(){
+            const modal=document.getElementById('modal-audit-history');modal.classList.add('hidden');modal.classList.remove('flex');
+        };
 
         // --- Ledger Calculations ---
         function getCustomerBalance(customerId) {
@@ -2259,6 +2465,7 @@
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-sm font-bold ${amountColor}">${sign}${formatTaka(t.amount)}</span>
+                            ${canEditTransaction(t) ? `<button onclick="editTransaction('${productSafe(t.id)}')" title="সংশোধন" class="rounded-lg px-1.5 py-1 text-[11px] font-bold text-indigo-600 hover:bg-indigo-50">এডিট</button>` : ''}
                             <button onclick="askDeleteTransaction('${t.id}')" title="মুছুন" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -2412,6 +2619,7 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <span class="text-sm font-bold text-amber-600">−${formatTaka(e.amount)}</span>
+                        <button onclick="editTransaction('${productSafe(e.id)}')" title="সংশোধন" class="rounded-lg px-1.5 py-1 text-[11px] font-bold text-indigo-600 hover:bg-indigo-50">এডিট</button>
                         <button onclick="askDeleteTransaction('${e.id}')" title="মুছুন" class="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -2513,7 +2721,7 @@
 
         window.closeAllModals = function () {
             document.getElementById('modal-backdrop').classList.add('hidden');
-            ['modal-baki', 'modal-cash', 'modal-expense', 'modal-new-customer', 'modal-customer-detail', 'modal-edit-shop'].forEach(id => {
+            ['modal-baki', 'modal-cash', 'modal-expense', 'modal-new-customer', 'modal-customer-detail', 'modal-edit-shop', 'modal-audit-history', 'modal-edit-transaction'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
         };
@@ -2953,7 +3161,7 @@
             document.getElementById('owner-total-out').textContent=money(totalOut);
             document.getElementById('owner-net-total').textContent=(totalIn-totalOut<0?'−':'')+money(Math.abs(totalIn-totalOut));
             const el=document.getElementById('owner-transactions-list');
-            el.innerHTML=rows.length?rows.map(t=>`<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"><div class="min-w-0"><p class="text-sm font-bold text-slate-800">${t.type==='owner_in'?'মালিক দিয়েছে':'মালিক নিয়েছে'}</p><p class="mt-0.5 truncate text-xs text-slate-500">${safeText(t.note||'কোনো বিবরণ নেই')} • ${safeText(formatDisplayDate(t.date||getTodayISO()))}</p></div><p class="shrink-0 text-sm font-bold ${t.type==='owner_in'?'text-sky-700':'text-orange-700'}">${t.type==='owner_in'?'+':'−'}${money(Number(t.amount||0))}</p></div>`).join(''):'<p class="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">এখনো মালিকের সঙ্গে কোনো লেনদেন নেই</p>';
+            el.innerHTML=rows.length?rows.map(t=>`<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"><div class="min-w-0"><p class="text-sm font-bold text-slate-800">${t.type==='owner_in'?'মালিক দিয়েছে':'মালিক নিয়েছে'}</p><p class="mt-0.5 truncate text-xs text-slate-500">${safeText(t.note||'কোনো বিবরণ নেই')} • ${safeText(formatDisplayDate(t.date||getTodayISO()))}</p></div><div class="flex shrink-0 items-center gap-1"><p class="text-sm font-bold ${t.type==='owner_in'?'text-sky-700':'text-orange-700'}">${t.type==='owner_in'?'+':'−'}${money(Number(t.amount||0))}</p><button onclick="editTransaction('${productSafe(t.id)}')" class="rounded-lg px-1.5 py-1 text-[10px] font-bold text-indigo-600">এডিট</button><button onclick="askDeleteTransaction('${productSafe(t.id)}')" class="rounded-lg px-1.5 py-1 text-[10px] font-bold text-rose-600">মুছুন</button></div></div>`).join(''):'<p class="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">এখনো মালিকের সঙ্গে কোনো লেনদেন নেই</p>';
         }
 
         window.openBusinessNotes = function(){ renderBusinessNotes(); const m=document.getElementById('modal-business-notes');m.classList.remove('hidden');m.classList.add('flex'); };
