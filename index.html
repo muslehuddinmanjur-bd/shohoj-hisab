@@ -200,6 +200,25 @@
             #screen-home > .grid:nth-of-type(2) > div { min-height: 108px; padding: .85rem !important; border-radius: 16px !important; }
             #screen-home > .grid:nth-of-type(2) > div p[id^="home-"] { font-size: 1.18rem !important; }
         }
+
+        /* Usability polish: thumb-friendly mobile navigation and calm desktop navigation */
+        @media (max-width: 767px) {
+            #app-shell { padding-bottom: calc(5.4rem + env(safe-area-inset-bottom)) !important; }
+            #app-shell nav.fixed, #app-shell > nav.fixed { padding-bottom: calc(.45rem + env(safe-area-inset-bottom)); }
+            .nav-btn { min-height: 58px !important; border-radius: 15px !important; }
+            .nav-btn svg, .nav-btn span { pointer-events: none; }
+            #recent-transactions-list > div { min-height: 66px; }
+            #recent-transactions-list button { min-width: 36px; min-height: 36px; }
+        }
+        @media (min-width: 768px) {
+            #app-shell > aside { overflow-y: auto; overscroll-behavior: contain; }
+            #app-shell main { min-width: 0; }
+            .desk-nav-btn, #app-shell aside nav > button { min-height: 46px; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .home-shortcut, #recent-transactions-list > div, .nav-btn { transition-duration: .18s; }
+        }
+
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased selection:bg-emerald-200">
@@ -2480,6 +2499,21 @@
                     sign = '−';
                     iconBg = 'bg-amber-50 text-amber-600';
                     iconChar = '−';
+                } else if (t.type === 'stock_purchase') {
+                    title = t.productName || t.note || 'পণ্য ক্রয়';
+                    badge = (t.paymentMode === 'credit' ? 'বাকিতে পণ্য ক্রয়' : 'পণ্য ক্রয়');
+                    amountColor = 'text-violet-600';
+                    sign = '−';
+                    iconBg = 'bg-violet-50 text-violet-600';
+                    iconChar = '📦';
+                } else if (t.type === 'supplier_payment') {
+                    const supplier = (appState.suppliers || []).find(s => s.id === t.supplierId);
+                    title = supplier?.name || t.note || 'পাইকারকে পরিশোধ';
+                    badge = 'পাইকারকে পরিশোধ';
+                    amountColor = 'text-orange-600';
+                    sign = '−';
+                    iconBg = 'bg-orange-50 text-orange-600';
+                    iconChar = '৳';
                 }
 
                 const subNote = t.type === 'cash_sale' ? '' : (t.note ? ` • ${t.note}` : '');
