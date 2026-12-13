@@ -565,7 +565,7 @@
                         </button>
                         <button onclick="openProductsPanel()" id="home-inventory-button" class="home-shortcut home-shortcut-stock">
                             <span class="home-shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm-8 4.5 8 4.5 8-4.5M12 12v9m-4-15 8 4.5"/></svg></span>
-                            <span class="home-shortcut-copy"><strong>পণ্য ও স্টক</strong><small>পণ্য, ক্রয় ও মজুত ব্যবস্থাপনা</small></span>
+                            <span class="home-shortcut-copy"><strong id="home-inventory-title">পণ্য ও স্টক</strong><small>পণ্য, ক্রয় ও মজুত ব্যবস্থাপনা</small></span>
                             <span class="home-shortcut-arrow">→</span>
                         </button>
                     </div>
@@ -1658,68 +1658,70 @@
             const selectedMonth = document.getElementById('report-download-month')?.value || getTodayISO().slice(0, 7);
 
             const customerMap = {};
-            (appState.customers || []).forEach(c => {
-                customerMap[c.id] = c.name;
-            });
+            (appState.customers || []).forEach(c => { customerMap[c.id] = c.name; });
+            const supplierMap = {};
+            (appState.suppliers || []).forEach(s => { supplierMap[s.id] = s.name; });
 
             const filtered = (appState.transactions || [])
                 .filter(t => {
                     if (!t.date) return false;
-                    return mode === 'monthly'
-                        ? t.date.startsWith(selectedMonth)
-                        : t.date === selectedDate;
+                    return mode === 'monthly' ? t.date.startsWith(selectedMonth) : t.date === selectedDate;
                 })
                 .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-            let totalCashSale = 0;
-            let totalBaki = 0;
-            let totalJoma = 0;
-            let totalExpense = 0;
-            let stockPurchases = 0;
+            let totalCashSale = 0, totalBaki = 0, totalJoma = 0, totalExpense = 0;
+            let stockPurchases = 0, stockPurchasePaid = 0, ownerIn = 0, ownerOut = 0, supplierPayments = 0;
 
             const rows = filtered.map(t => {
                 const amt = Number(t.amount) || 0;
-                let typeLabel = '';
+                let typeLabel = 'অন্যান্য লেনদেন';
                 let partyOrCat = '-';
+                let note = t.note || '';
 
                 if (t.type === 'cash_sale') {
-                    typeLabel = 'নগদ বিক্রি';
-                    totalCashSale += amt;
+                    typeLabel = 'নগদ বিক্রি'; totalCashSale += amt;
                 } else if (t.type === 'baki') {
-                    typeLabel = 'নতুন বাকি';
-                    totalBaki += amt;
+                    typeLabel = 'নতুন বাকি'; totalBaki += amt;
                     partyOrCat = customerMap[t.customerId] || 'কাস্টমার';
                 } else if (t.type === 'joma') {
-                    typeLabel = 'বাকি জমা';
-                    totalJoma += amt;
+                    typeLabel = 'বাকি জমা'; totalJoma += amt;
                     partyOrCat = customerMap[t.customerId] || 'কাস্টমার';
                 } else if (t.type === 'stock_purchase') {
-                    typeLabel = 'পণ্য ক্রয়'; stockPurchases += amt; partyOrCat = t.note || 'স্টক ক্রয়';
+                    typeLabel = 'পণ্য ক্রয়';
+                    stockPurchases += amt;
+                    const paid = Number(t.paidAmount ?? ((t.paymentMode || 'cash') === 'cash' ? amt : 0)) || 0;
+                    stockPurchasePaid += paid;
+                    partyOrCat = supplierMap[t.supplierId] || t.note || 'স্টক ক্রয়';
+                    if (t.paymentMode === 'credit') note = `${note}${note ? ' • ' : ''}মোট ${amt} ৳, পরিশোধ ${paid} ৳, বাকি ${Number(t.dueAmount ?? (amt-paid)) || 0} ৳`;
                 } else if (t.type === 'expense') {
-                    typeLabel = 'খরচ';
-                    totalExpense += amt;
+                    typeLabel = 'খরচ'; totalExpense += amt;
                     partyOrCat = t.category || 'সাধারণ খরচ';
+                } else if (t.type === 'owner_in') {
+                    typeLabel = 'মালিক দিয়েছে'; ownerIn += amt;
+                    partyOrCat = 'মালিকের লেনদেন';
+                } else if (t.type === 'owner_out') {
+                    typeLabel = 'মালিক নিয়েছে'; ownerOut += amt;
+                    partyOrCat = 'মালিকের লেনদেন';
+                } else if (t.type === 'supplier_payment') {
+                    typeLabel = 'পাইকারকে পরিশোধ'; supplierPayments += amt;
+                    partyOrCat = supplierMap[t.supplierId] || 'পাইকার';
+                } else if (t.type === 'stock_opening') {
+                    typeLabel = 'প্রারম্ভিক স্টক';
+                    partyOrCat = t.productName || 'পণ্য';
+                    note = note || `${t.quantity || 0} ${t.unit || ''} প্রারম্ভিক স্টক`;
                 }
 
-                return {
-                    date: t.date,
-                    typeLabel,
-                    partyOrCat,
-                    note: t.note || '',
-                    amount: amt
-                };
+                return { date: t.date, typeLabel, partyOrCat, note, amount: amt };
             });
 
             const periodLabel = mode === 'monthly' ? `মাস: ${selectedMonth}` : `তারিখ: ${selectedDate}`;
             const fileSlug = mode === 'monthly' ? `monthly-report-${selectedMonth}` : `daily-report-${selectedDate}`;
-            const netCash = (totalCashSale + totalJoma) - totalExpense - stockPurchases;
+            const netCash = totalCashSale + totalJoma + ownerIn - ownerOut - totalExpense - stockPurchasePaid - supplierPayments;
 
             return {
-                shopName: appState.shopName || 'সহজ হিসাব',
-                periodLabel,
-                fileSlug,
-                rows,
-                summary: { totalCashSale, totalBaki, totalJoma, totalExpense, stockPurchases, netCash }
+                shopName: appState.shopName || 'সহজ হিসাব', periodLabel, fileSlug, rows,
+                summary: { totalCashSale, totalBaki, totalJoma, totalExpense, stockPurchases,
+                    stockPurchasePaid, ownerIn, ownerOut, supplierPayments, netCash }
             };
         }
 
@@ -1747,6 +1749,11 @@
             lines.push(['মোট নতুন বাকি', report.summary.totalBaki].map(escapeCsv).join(','));
             lines.push(['মোট বাকি জমা', report.summary.totalJoma].map(escapeCsv).join(','));
             lines.push(['মোট খরচ', report.summary.totalExpense].map(escapeCsv).join(','));
+            lines.push(['মোট পণ্য ক্রয়', report.summary.stockPurchases].map(escapeCsv).join(','));
+            lines.push(['পণ্য ক্রয়ে নগদ পরিশোধ', report.summary.stockPurchasePaid].map(escapeCsv).join(','));
+            lines.push(['পাইকারকে পরিশোধ', report.summary.supplierPayments].map(escapeCsv).join(','));
+            lines.push(['মালিক দিয়েছে', report.summary.ownerIn].map(escapeCsv).join(','));
+            lines.push(['মালিক নিয়েছে', report.summary.ownerOut].map(escapeCsv).join(','));
             lines.push(['নিট নগদ হাতে', report.summary.netCash].map(escapeCsv).join(','));
 
             const csvContent = '\uFEFF' + lines.join('\n');
@@ -1813,6 +1820,11 @@
                         <div class="box"><small>নতুন বাকি</small><strong>${report.summary.totalBaki.toLocaleString('en-IN')} ৳</strong></div>
                         <div class="box"><small>বাকি জমা</small><strong>${report.summary.totalJoma.toLocaleString('en-IN')} ৳</strong></div>
                         <div class="box"><small>মোট খরচ</small><strong>${report.summary.totalExpense.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>মোট পণ্য ক্রয়</small><strong>${report.summary.stockPurchases.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>পণ্য ক্রয়ে নগদ পরিশোধ</small><strong>${report.summary.stockPurchasePaid.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>পাইকারকে পরিশোধ</small><strong>${report.summary.supplierPayments.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>মালিক দিয়েছে</small><strong>${report.summary.ownerIn.toLocaleString('en-IN')} ৳</strong></div>
+                        <div class="box"><small>মালিক নিয়েছে</small><strong>${report.summary.ownerOut.toLocaleString('en-IN')} ৳</strong></div>
                     </div>
                     <table>
                         <thead>
@@ -2342,7 +2354,9 @@
             const navIcon = document.getElementById('desk-inventory-icon');
             const modalTitle = document.getElementById('inventory-modal-title');
             const modalSubtitle = document.getElementById('inventory-modal-subtitle');
-            if (button) button.textContent = `${c.icon} ${c.label}`;
+            const homeTitle = document.getElementById('home-inventory-title');
+            if (homeTitle) homeTitle.textContent = c.label;
+            if (button) button.setAttribute('aria-label', c.label);
             if (navLabel) navLabel.textContent = c.label;
             if (navIcon) navIcon.textContent = c.icon;
             if (modalTitle) modalTitle.textContent = `${c.icon} ${c.title}`;
@@ -3101,14 +3115,46 @@
         };
 
         window.askDeleteTransaction = function (txId) {
+            const target = (appState.transactions || []).find(t => t.id === txId);
+            if (!target) return;
             openConfirmModal(
                 'লেনদেনটি মুছে ফেলবেন?',
-                'এই এন্ট্রিটি মুছে ফেললে হিসাব থেকে বাদ হয়ে যাবে।',
+                'এই এন্ট্রিটি মুছে ফেললে সংশ্লিষ্ট স্টক ও হিসাবও সমন্বয় করা হবে।',
                 async () => {
+                    const tx = (appState.transactions || []).find(t => t.id === txId);
+                    if (!tx) return;
+
+                    const stockTypes = ['cash_sale', 'baki', 'stock_purchase', 'stock_opening'];
+                    const product = tx.productId ? getProduct(tx.productId) : null;
+                    const qty = Number(tx.quantity || 0);
+                    let stockDelta = 0;
+                    if (product && stockTypes.includes(tx.type) && Number.isFinite(qty) && qty > 0) {
+                        if (tx.type === 'cash_sale' || tx.type === 'baki') stockDelta = qty;
+                        else stockDelta = -qty; // purchase/opening stock is reversed on deletion
+                        const nextStock = Number(product.stock || 0) + stockDelta;
+                        if (nextStock < -0.000001) {
+                            showToast('এই লেনদেন মুছলে স্টক ঋণাত্মক হবে। আগে সংশ্লিষ্ট বিক্রির হিসাব ঠিক করুন।');
+                            return;
+                        }
+                    }
+
+                    // Do not remove a purchase if existing supplier payments would exceed the remaining payable balance.
+                    if (tx.type === 'stock_purchase' && tx.supplierId) {
+                        const currentBalance = getSupplierBalance(tx.supplierId);
+                        const removedDue = Number(tx.dueAmount ?? (tx.paymentMode === 'credit' ? tx.amount : 0)) || 0;
+                        if (currentBalance - removedDue < -0.001) {
+                            showToast('এই ক্রয়টি মুছলে পাইকারের পরিশোধিত টাকা বকেয়ার চেয়ে বেশি হয়ে যাবে। আগে পরিশোধের হিসাব যাচাই করুন।');
+                            return;
+                        }
+                    }
+
+                    if (product && stockDelta !== 0) product.stock = Math.max(0, Number(product.stock || 0) + stockDelta);
                     appState.transactions = appState.transactions.filter(t => t.id !== txId);
                     await saveLedgerToCloud();
+                    renderProducts?.();
+                    renderSuppliers?.();
                     renderAll();
-                    showToast('লেনদেন মুছে ফেলা হয়েছে');
+                    showToast('লেনদেন মুছে ফেলা হয়েছে; সংশ্লিষ্ট হিসাব সমন্বয় হয়েছে');
                 }
             );
         };
