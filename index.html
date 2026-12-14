@@ -227,7 +227,7 @@
             background:#142236 !important; border-color:#2a3b52 !important; color:#e5edf7 !important;
         }
         body.dark-mode #app-shell #screen-home > div:not(#home-welcome-panel),
-        body.dark-mode #app-shell #home-activity-panel,
+        body.dark-mode #app-shell #home-supplier-activity-panel,
         body.dark-mode #app-shell .recent-transactions-panel,
         body.dark-mode #app-shell #recent-transactions-list > div,
         body.dark-mode #app-shell .home-shortcut,
@@ -244,16 +244,16 @@
         body.dark-mode #app-shell #screen-home .text-slate-700,
         body.dark-mode #app-shell #screen-home .text-slate-800,
         body.dark-mode #app-shell #screen-home .text-slate-600,
-        body.dark-mode #app-shell #screen-home #activity-cash-label,
-        body.dark-mode #app-shell #screen-home #activity-baki-label,
-        body.dark-mode #app-shell #screen-home #activity-expense-label {
+        body.dark-mode #app-shell #screen-home #supplier-today-purchases-label,
+        body.dark-mode #app-shell #screen-home #supplier-today-paid-label,
+        body.dark-mode #app-shell #screen-home #supplier-today-due-label {
             color:#e5edf7 !important;
         }
         body.dark-mode #app-shell #screen-home .text-slate-400,
         body.dark-mode #app-shell #screen-home .text-slate-500,
         body.dark-mode #app-shell #screen-home .home-shortcut-copy small { color:#9fb0c5 !important; }
         body.dark-mode #app-shell #screen-home .home-shortcut-copy strong { color:#e5edf7 !important; }
-        body.dark-mode #app-shell #home-activity-panel .bg-slate-100 { background:#26384f !important; }
+        body.dark-mode #app-shell #home-supplier-activity-panel .bg-slate-100 { background:#26384f !important; }
         body.dark-mode #app-shell #screen-home .border-slate-200,
         body.dark-mode #app-shell #screen-home .border-slate-200\/80 { border-color:#2a3b52 !important; }
         body.dark-mode #app-shell #screen-home input,
@@ -261,9 +261,45 @@
         body.dark-mode #app-shell #screen-home textarea { background:#1b2c42 !important; color:#e5edf7 !important; }
         body.dark-mode #app-shell > div > header.md\:hidden { box-shadow:0 8px 26px rgba(0,0,0,.28); }
         body.dark-mode #app-shell > aside { box-shadow:8px 0 28px rgba(0,0,0,.25); }
+        body.dark-mode #app-shell > div > header.md\:hidden {
+            background:linear-gradient(115deg,#102238 0%,#173653 62%,#14534f 100%) !important;
+            color:#e5edf7 !important;
+        }
+        body.dark-mode #app-shell .bg-white,
+        body.dark-mode #app-shell .bg-slate-50,
+        body.dark-mode #app-shell .bg-slate-100 {
+            background-color:#142236 !important;
+        }
+        body.dark-mode #app-shell [class*="border-slate-"],
+        body.dark-mode #app-shell [class*="border-gray-"] {
+            border-color:#2a3b52 !important;
+        }
+        body.dark-mode #app-shell [class*="text-slate-800"],
+        body.dark-mode #app-shell [class*="text-slate-700"],
+        body.dark-mode #app-shell [class*="text-gray-800"],
+        body.dark-mode #app-shell [class*="text-gray-700"] {
+            color:#e5edf7 !important;
+        }
+        body.dark-mode #app-shell [class*="text-slate-500"],
+        body.dark-mode #app-shell [class*="text-slate-400"],
+        body.dark-mode #app-shell [class*="text-gray-500"],
+        body.dark-mode #app-shell [class*="text-gray-400"] {
+            color:#9fb0c5 !important;
+        }
+        body.dark-mode #app-shell input,
+        body.dark-mode #app-shell select,
+        body.dark-mode #app-shell textarea {
+            background:#1b2c42 !important;
+            color:#e5edf7 !important;
+            border-color:#354a64 !important;
+        }
+        body.dark-mode #app-shell .bg-white button:not([class*="bg-"]),
+        body.dark-mode #app-shell .bg-slate-50 button:not([class*="bg-"]) {
+            color:#e5edf7;
+        }
         @media (max-width:767px) {
-            #home-activity-panel { padding:14px !important; }
-            #home-activity-panel .h-3 { height:11px; }
+            #home-supplier-activity-panel { padding:14px !important; }
+            #home-supplier-activity-panel .h-3 { height:11px; }
         }
 
     </style>
@@ -586,38 +622,38 @@
                         </div>
                     </div>
 
-                    <section id="home-activity-panel" class="rounded-2xl border border-slate-200 bg-white p-4 md:p-5 shadow-sm">
+                    <section id="home-supplier-activity-panel" class="rounded-2xl border border-slate-200 bg-white p-4 md:p-5 shadow-sm">
                         <div class="flex items-start justify-between gap-3 mb-5">
                             <div>
-                                <h2 class="text-sm md:text-base font-bold text-slate-800">আজকের লেনদেনের চিত্র</h2>
-                                <p class="text-[11px] text-slate-400 mt-0.5">নগদ/জমা, বাকি ও খরচের তুলনা</p>
+                                <h2 class="text-sm md:text-base font-bold text-slate-800">পাইকার ও সরবরাহকারীর সাথে আজকের লেনদেন</h2>
+                                <p class="text-[11px] text-slate-400 mt-0.5">আজকের পণ্য ক্রয়, পরিশোধ ও নতুন বাকি</p>
                             </div>
                             <span class="text-[10px] font-bold text-slate-500 bg-slate-100 rounded-full px-3 py-1.5">আজকের হিসাব</span>
                         </div>
                         <div class="space-y-4">
                             <div>
                                 <div class="flex items-center justify-between gap-3 text-xs mb-2">
-                                    <span class="font-semibold text-emerald-700">নগদ / জমা</span>
-                                    <strong id="activity-cash-label" class="text-slate-700">০ ৳</strong>
+                                    <span class="font-semibold text-violet-700">মোট পাইকারি পণ্য ক্রয়</span>
+                                    <strong id="supplier-today-purchases-label" class="text-slate-700">০ ৳</strong>
                                 </div>
-                                <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div id="activity-cash-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:0%"></div></div>
+                                <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div id="supplier-today-purchases-bar" class="h-full rounded-full bg-violet-500 transition-all duration-500" style="width:0%"></div></div>
                             </div>
                             <div>
                                 <div class="flex items-center justify-between gap-3 text-xs mb-2">
-                                    <span class="font-semibold text-rose-600">বাকি</span>
-                                    <strong id="activity-baki-label" class="text-slate-700">০ ৳</strong>
+                                    <span class="font-semibold text-emerald-700">সরবরাহকারীকে পরিশোধ</span>
+                                    <strong id="supplier-today-paid-label" class="text-slate-700">০ ৳</strong>
                                 </div>
-                                <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div id="activity-baki-bar" class="h-full rounded-full bg-rose-400 transition-all duration-500" style="width:0%"></div></div>
+                                <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div id="supplier-today-paid-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:0%"></div></div>
                             </div>
                             <div>
                                 <div class="flex items-center justify-between gap-3 text-xs mb-2">
-                                    <span class="font-semibold text-amber-600">খরচ</span>
-                                    <strong id="activity-expense-label" class="text-slate-700">০ ৳</strong>
+                                    <span class="font-semibold text-rose-600">আজকের নতুন সরবরাহকারী বাকি</span>
+                                    <strong id="supplier-today-due-label" class="text-slate-700">০ ৳</strong>
                                 </div>
-                                <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div id="activity-expense-bar" class="h-full rounded-full bg-amber-400 transition-all duration-500" style="width:0%"></div></div>
+                                <div class="h-3 rounded-full bg-slate-100 overflow-hidden"><div id="supplier-today-due-bar" class="h-full rounded-full bg-rose-400 transition-all duration-500" style="width:0%"></div></div>
                             </div>
                         </div>
-                        <p class="text-[10px] text-slate-400 mt-4">বারের দৈর্ঘ্য আজকের সর্বোচ্চ অঙ্কের তুলনায় দেখানো হয়েছে।</p>
+                        <p class="text-[10px] text-slate-400 mt-4">আজকের তারিখে সংরক্ষিত পণ্য ক্রয় ও সরবরাহকারীকে পরিশোধের হিসাব দেখানো হচ্ছে।</p>
                     </section>
 
                     <!-- Mobile Quick Action Buttons (Hidden on PC since Top Bar & Sidebar have them) -->
@@ -2500,16 +2536,28 @@
             if (typeof renderSuppliers === 'function') renderSuppliers();
         }
 
-        function toggleTheme() {
+        function applySavedTheme() {
+            let savedTheme = 'light';
+            try { savedTheme = localStorage.getItem('shohojHisabTheme') || 'light'; } catch (e) {}
+            document.body.classList.toggle('dark-mode', savedTheme === 'dark');
+            const dark = savedTheme === 'dark';
+            document.querySelectorAll('[aria-label="ডার্ক/লাইট মোড"]').forEach(button => {
+                button.textContent = dark ? '☀' : '◐';
+                button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                button.title = dark ? 'লাইট মোড চালু করুন' : 'ডার্ক মোড চালু করুন';
+            });
+        }
+        window.toggleTheme = function() {
             const isDark = !document.body.classList.contains('dark-mode');
             document.body.classList.toggle('dark-mode', isDark);
             try { localStorage.setItem('shohojHisabTheme', isDark ? 'dark' : 'light'); } catch (e) {}
-        }
-        try {
-            if (localStorage.getItem('shohojHisabTheme') === 'dark') {
-                document.body.classList.add('dark-mode');
-            }
-        } catch (e) {}
+            document.querySelectorAll('[aria-label="ডার্ক/লাইট মোড"]').forEach(button => {
+                button.textContent = isDark ? '☀' : '◐';
+                button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                button.title = isDark ? 'লাইট মোড চালু করুন' : 'ডার্ক মোড চালু করুন';
+            });
+        };
+        applySavedTheme();
 
         function renderHome() {
             const today = getTodayISO();
@@ -2541,12 +2589,30 @@
             document.getElementById('home-total-due').textContent = formatTaka(totalDue);
             document.getElementById('home-due-customers-count').textContent = `${toBnNumber(dueCustCount)} জন কাস্টমারের কাছে`;
 
-            const activityMax = Math.max(todayCash, todayBaki, todayExpense, 1);
-            [['cash', todayCash], ['baki', todayBaki], ['expense', todayExpense]].forEach(([key, value]) => {
-                const label = document.getElementById(`activity-${key}-label`);
-                const bar = document.getElementById(`activity-${key}-bar`);
+            let supplierTodayPurchases = 0;
+            let supplierTodayPaid = 0;
+            let supplierTodayDue = 0;
+            appState.transactions.forEach(t => {
+                if (t.date !== today) return;
+                if (t.type === 'stock_purchase' && t.supplierId) {
+                    const purchaseAmount = Number(t.amount || 0);
+                    const paidAtPurchase = Number(t.paidAmount ?? (t.paymentMode === 'cash' ? purchaseAmount : 0));
+                    supplierTodayPurchases += purchaseAmount;
+                    supplierTodayDue += Math.max(0, Number(t.dueAmount ?? (purchaseAmount - paidAtPurchase)));
+                } else if (t.type === 'supplier_payment') {
+                    supplierTodayPaid += Number(t.amount || 0);
+                }
+            });
+            const supplierActivityMax = Math.max(supplierTodayPurchases, supplierTodayPaid, supplierTodayDue, 1);
+            [
+                ['purchases', supplierTodayPurchases],
+                ['paid', supplierTodayPaid],
+                ['due', supplierTodayDue]
+            ].forEach(([key, value]) => {
+                const label = document.getElementById(`supplier-today-${key}-label`);
+                const bar = document.getElementById(`supplier-today-${key}-bar`);
                 if (label) label.textContent = formatTaka(value);
-                if (bar) bar.style.width = `${Math.max(0, Math.min(100, (value / activityMax) * 100))}%`;
+                if (bar) bar.style.width = `${Math.max(0, Math.min(100, (value / supplierActivityMax) * 100))}%`;
             });
 
             const listEl = document.getElementById('recent-transactions-list');
