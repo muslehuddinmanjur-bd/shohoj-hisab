@@ -2573,6 +2573,10 @@
         function escapeAuditText(value) {
             return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
+        // Shared HTML-escaping helper used by referral list rendering.
+        function safeText(value) {
+            return escapeAuditText(value);
+        }
         function auditActionLabel(action) {
             return ({created:'নতুন লেনদেন',updated:'লেনদেন সংশোধন',deleted:'লেনদেন মুছে ফেলা',bulk_changed:'একাধিক লেনদেন পরিবর্তন'})[action]||'পরিবর্তন';
         }
