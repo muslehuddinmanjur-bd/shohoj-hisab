@@ -590,6 +590,28 @@
                             <svg class="w-6 h-6 md:w-7 md:h-7 text-white/90" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 6-7"/></svg>
                         </div>
                     </div>
+
+                    <!-- Mobile Quick Action Buttons (Hidden on PC since Top Bar & Sidebar have them) -->
+                    <div class="space-y-2.5 md:hidden">
+                        <h2 class="text-sm font-bold text-slate-700 px-0.5">দ্রুত হিসাব লিখুন</h2>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="openBakiModal()" class="min-h-[54px] bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-rose-200 flex items-center justify-center gap-2 transition">
+                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
+                                <span class="text-sm font-bold">বাকি দিন</span>
+                            </button>
+
+                            <button onclick="openCashModal()" class="min-h-[54px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-emerald-200 flex items-center justify-center gap-2 transition">
+                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
+                                <span class="text-sm font-bold">নগদ / জমা</span>
+                            </button>
+
+                            <button onclick="openExpenseModal()" class="col-span-2 min-h-[50px] bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white rounded-2xl p-3 shadow-sm shadow-amber-200 flex items-center justify-center gap-2 transition">
+                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
+                                <span class="text-sm font-bold">খরচ লিখুন</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Compact referral shortcut on Home; full details remain in Reports & Settings -->
                     <section id="home-referral-card" class="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -673,27 +695,6 @@
                         </div>
                         <p class="text-[10px] text-slate-400 mt-4">আজকের তারিখে সংরক্ষিত পণ্য ক্রয় ও সরবরাহকারীকে পরিশোধের হিসাব দেখানো হচ্ছে।</p>
                     </section>
-
-                    <!-- Mobile Quick Action Buttons (Hidden on PC since Top Bar & Sidebar have them) -->
-                    <div class="space-y-2.5 md:hidden">
-                        <h2 class="text-sm font-bold text-slate-700 px-0.5">দ্রুত হিসাব লিখুন</h2>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="openBakiModal()" class="min-h-[54px] bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-rose-200 flex items-center justify-center gap-2 transition">
-                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                                <span class="text-sm font-bold">বাকি দিন</span>
-                            </button>
-
-                            <button onclick="openCashModal()" class="min-h-[54px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-emerald-200 flex items-center justify-center gap-2 transition">
-                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                                <span class="text-sm font-bold">নগদ / জমা</span>
-                            </button>
-
-                            <button onclick="openExpenseModal()" class="col-span-2 min-h-[50px] bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white rounded-2xl p-3 shadow-sm shadow-amber-200 flex items-center justify-center gap-2 transition">
-                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                                <span class="text-sm font-bold">খরচ লিখুন</span>
-                            </button>
-                        </div>
-                    </div>
 
                     <!-- Mobile owner transactions: available on dashboard, matching desktop sidebar actions -->
                     <div id="mobile-owner-transactions" class="md:hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3">
