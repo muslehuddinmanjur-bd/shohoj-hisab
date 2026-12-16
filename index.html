@@ -360,6 +360,12 @@
                         <input type="text" id="auth-shop-name" placeholder="যেমন: মেসার্স বিসমিল্লাহ স্টোর" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
                     </div>
 
+                    <div id="register-referral-wrapper" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">রেফারেল কোড (ঐচ্ছিক)</label>
+                        <input type="text" id="auth-referral-code" maxlength="12" autocomplete="off" placeholder="যিনি আপনাকে সহজ হিসাবের কথা বলেছেন, তাঁর কোড" class="w-full min-h-[46px] bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 text-sm font-semibold uppercase focus:outline-none focus:border-emerald-500">
+                        <p class="mt-1 text-[10px] text-slate-500">কোড না থাকলেও ৩০ দিনের ফ্রি ট্রায়াল পাবেন।</p>
+                    </div>
+
                     <div id="phone-input-wrapper">
                         <label id="phone-label" class="block text-xs font-bold text-slate-600 mb-1">মোবাইল নম্বর (১১ ডিজিট) *</label>
                         <input type="tel" id="auth-phone" inputmode="numeric" placeholder="যেমন: 01712345678" class="w-full min-h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:border-emerald-500">
@@ -944,6 +950,30 @@
                         </div>
                     </div>
 
+                    <!-- Referral Program -->
+                    <section id="referral-program-panel" class="my-4 rounded-2xl border border-emerald-200 bg-white p-4 md:p-5 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-emerald-900">বন্ধু দোকানদারকে আমন্ত্রণ করুন</h3>
+                                <p class="mt-1 text-xs leading-relaxed text-slate-500">আপনার কোড দিয়ে নতুন দোকান যুক্ত হলে শর্ত পূরণে ১৫ দিন ফ্রি এবং প্রথম পেইড সাবস্ক্রিপশনে এককালীন ৳৫০ বোনাস পাবেন।</p>
+                            </div>
+                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">রেফারেল</span>
+                        </div>
+                        <div class="mt-3 rounded-xl border border-dashed border-emerald-300 bg-emerald-50 p-3">
+                            <p class="text-[11px] font-semibold text-emerald-800">আপনার রেফারেল কোড</p>
+                            <div class="mt-1 flex items-center gap-2">
+                                <strong id="my-referral-code" class="min-w-0 flex-1 break-all text-xl tracking-widest text-emerald-950">লোড হচ্ছে...</strong>
+                                <button type="button" onclick="copyMyReferralCode()" class="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">কপি</button>
+                            </div>
+                        </div>
+                        <div class="mt-3 grid grid-cols-2 gap-2">
+                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] text-slate-500">রেফারেল দোকান</p><strong id="referral-count" class="mt-1 block text-lg text-slate-800">০</strong></div>
+                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-[10px] text-slate-500">নগদ বোনাস</p><strong id="referral-earned" class="mt-1 block text-lg text-emerald-700">৳০</strong></div>
+                        </div>
+                        <div id="my-referral-list" class="mt-3 space-y-2"><p class="text-xs text-slate-400">রেফারেলের তথ্য লোড হচ্ছে...</p></div>
+                        <p class="mt-3 text-[10px] leading-relaxed text-slate-400">নিয়ম: রেফার করা নতুন দোকান কমপক্ষে ৭ দিন সক্রিয়ভাবে ব্যবহার করলে অ্যাডমিন যাচাই করে ১৫ দিন মেয়াদ বাড়াবেন। প্রথম পেইড সাবস্ক্রিপশন নিশ্চিত হলে একবার ৳৫০ বোনাস অনুমোদন হবে।</p>
+                    </section>
+
                     <!-- Owner Control Panel (Only visible for 01841190881) -->
                     <section id="owner-control-panel" class="hidden my-4 rounded-2xl border border-emerald-200 bg-white p-4 md:p-5 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -961,6 +991,13 @@
 
                         <div id="owner-users-list" class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
                             <p class="text-xs text-slate-500">কাস্টমার তালিকা লোড হচ্ছে...</p>
+                        </div>
+                        <div class="mt-5 border-t border-slate-200 pt-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div><h4 class="text-sm font-bold text-slate-800">রেফারেল যাচাই ও নগদ বোনাস</h4><p class="text-[11px] text-slate-500">৭ দিন সক্রিয় ব্যবহার ও প্রথম পেইড সাবস্ক্রিপশন যাচাই করুন।</p></div>
+                                <button type="button" onclick="refreshOwnerReferralClaims()" class="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">রেফারেল রিফ্রেশ</button>
+                            </div>
+                            <div id="owner-referral-claims" class="mt-3 space-y-2"><p class="text-xs text-slate-400">রেফারেল তালিকা লোড হয়নি।</p></div>
                         </div>
                     </section>
                 </section>
@@ -1401,7 +1438,9 @@
             query,
             orderBy,
             limit,
-            writeBatch
+            writeBatch,
+            where,
+            runTransaction
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -2016,6 +2055,127 @@
             };
         }
 
+        // --- Referral Program (admin-verified rewards) ---
+        const REFERRAL_FREE_DAYS = 15;
+        const REFERRAL_CASH_BONUS = 50;
+        const REFERRAL_QUALIFY_DAYS = 7;
+        function makeReferralCode(uid) { return `SH${String(uid || '').slice(-8).toUpperCase()}`; }
+        function referralStatusText(status) {
+            return ({pending:'যাচাই অপেক্ষমাণ',free_days_granted:'১৫ দিন দেওয়া হয়েছে',approved:'নগদ বোনাস অনুমোদিত',paid:'বোনাস পরিশোধিত',rejected:'অনুমোদিত নয়'})[status] || 'অপেক্ষমাণ';
+        }
+        async function ensureMyReferralCode() {
+            if (!currentUser) return '';
+            const userRef = doc(db, 'users', currentUser.uid);
+            const snap = await getDoc(userRef);
+            if (!snap.exists()) return '';
+            let code = snap.data().referralCode || '';
+            if (!code) {
+                code = makeReferralCode(currentUser.uid);
+                const batch = writeBatch(db);
+                batch.update(userRef, {referralCode: code});
+                batch.set(doc(db, 'referralCodes', code), {uid: currentUser.uid, code, createdAt: Date.now()});
+                await batch.commit();
+            } else {
+                const codeRef=doc(db,'referralCodes',code), codeSnap=await getDoc(codeRef);
+                if(!codeSnap.exists()) { const batch=writeBatch(db); batch.set(codeRef,{uid:currentUser.uid,code,createdAt:Date.now()}); await batch.commit(); }
+            }
+            return code;
+        }
+        window.copyMyReferralCode = async function () {
+            const code = document.getElementById('my-referral-code')?.textContent?.trim();
+            if (!code || code === 'লোড হচ্ছে...') return;
+            try { await navigator.clipboard.writeText(code); showToast('রেফারেল কোড কপি হয়েছে'); }
+            catch (e) { showToast('কোডটি কপি করা যায়নি; হাতে লিখে নিন'); }
+        };
+        async function refreshMyReferralPanel() {
+            const panel = document.getElementById('referral-program-panel');
+            if (!panel || !currentUser) return;
+            try {
+                const code = await ensureMyReferralCode();
+                document.getElementById('my-referral-code').textContent = code || 'তৈরি হয়নি';
+                const q = query(collection(db, 'referralClaims'), where('referrerUid', '==', currentUser.uid));
+                const snap = await getDocs(q);
+                const rows = [];
+                snap.forEach(d => rows.push({id:d.id, ...d.data()}));
+                rows.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+                const paidCount = rows.filter(x => x.cashBonusStatus === 'paid').length;
+                document.getElementById('referral-count').textContent = toBnNumber(rows.length);
+                document.getElementById('referral-earned').textContent = formatTaka(paidCount * REFERRAL_CASH_BONUS);
+                const list = document.getElementById('my-referral-list');
+                list.innerHTML = rows.length ? rows.slice(0,10).map(r => `<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 px-3 py-2"><div class="min-w-0"><p class="truncate text-xs font-semibold text-slate-700">নতুন দোকান: ${safeText(r.referredShopName || 'নতুন দোকান')}</p><p class="text-[10px] text-slate-400">${formatDisplayDate(new Date(Number(r.createdAt)||Date.now()).toISOString().slice(0,10))}</p></div><span class="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">${r.freeDaysStatus==='granted'?'১৫ দিন দেওয়া হয়েছে':'যাচাই অপেক্ষমাণ'}${r.cashBonusStatus==='paid'?' • ৳৫০ দেওয়া হয়েছে':r.cashBonusStatus==='pending'?' • ৳৫০ অপেক্ষমাণ':''}</span></div>`).join('') : '<p class="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-400">এখনো কোনো রেফারেল নেই।</p>';
+            } catch (err) {
+                console.error('Referral panel:', err);
+                document.getElementById('my-referral-code').textContent = 'নিরাপত্তা নিয়ম আপডেট প্রয়োজন';
+                document.getElementById('my-referral-list').innerHTML = '<p class="text-xs text-amber-700">রেফারেল ব্যবস্থা চালু করতে নতুন Firestore Rules প্রকাশ করতে হবে।</p>';
+            }
+        }
+        window.refreshOwnerReferralClaims = async function () {
+            const el = document.getElementById('owner-referral-claims');
+            if (!el || !isOwnerAccount(currentUser, subMeta)) return;
+            el.innerHTML = '<p class="text-xs text-slate-400">রেফারেল লোড হচ্ছে...</p>';
+            try {
+                const snap = await getDocs(collection(db, 'referralClaims'));
+                const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+                rows.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+                if (!rows.length) { el.innerHTML='<p class="text-xs text-slate-400">এখনো কোনো রেফারেল নেই।</p>'; return; }
+                el.innerHTML = rows.slice(0,100).map(r=>{
+                    const ageDays=Math.floor((Date.now()-Number(r.createdAt||0))/86400000);
+                    const canGrant= r.freeDaysStatus==='pending' && ageDays>=REFERRAL_QUALIFY_DAYS;
+                    const canPay= r.cashBonusStatus==='not_eligible';
+                    return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><p class="text-xs font-bold text-slate-800">${safeText(r.referredShopName||'নতুন দোকান')}</p><p class="text-[10px] text-slate-500">রেফারার: ${safeText(r.referrerShopName||r.referrerUid||'-')} • বয়স: ${toBnNumber(Math.max(0,ageDays))} দিন</p><p class="mt-1 text-[10px] text-slate-500">ফ্রি দিন: ${r.freeDaysStatus==='granted'?'দেওয়া হয়েছে':'অপেক্ষমাণ'} • নগদ বোনাস: ${r.cashBonusStatus==='paid'?'পরিশোধিত':r.cashBonusStatus==='pending'?'পরিশোধ অপেক্ষমাণ':r.cashBonusStatus==='not_eligible'?'পেইড সাবস্ক্রিপশন অপেক্ষমাণ':'-'}</p></div><span class="rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-slate-600">${referralStatusText(r.status)}</span></div><div class="mt-2 flex flex-wrap gap-2">${canGrant?`<button type="button" onclick="grantReferralFreeDays('${r.id}')" class="rounded-lg bg-emerald-600 px-3 py-2 text-[11px] font-bold text-white">ব্যবহার যাচাই করে ১৫ দিন দিন</button>`:''}${canPay?`<button type="button" onclick="approveReferralCashBonus('${r.id}')" class="rounded-lg bg-amber-600 px-3 py-2 text-[11px] font-bold text-white">প্রথম পেইড সাবস্ক্রিপশন যাচাই করে ৳৫০ অনুমোদন</button>`:''}${r.cashBonusStatus==='pending'?`<button type="button" onclick="markReferralBonusPaid('${r.id}')" class="rounded-lg bg-sky-600 px-3 py-2 text-[11px] font-bold text-white">বিকাশ/নগদে ৳৫০ পাঠানো হয়েছে</button>`:''}</div></div>`;
+                }).join('');
+            } catch(err) { console.error(err); el.innerHTML='<p class="text-xs text-rose-600">রেফারেল লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।</p>'; }
+        };
+        window.grantReferralFreeDays = async function (claimId) {
+            if (!isOwnerAccount(currentUser, subMeta)) return;
+            if (!confirm('নতুন দোকানটি অন্তত ৭ দিন সক্রিয়ভাবে ব্যবহার করেছে কি? যাচাই করে অনুমোদন করলে রেফারারের মেয়াদ ১৫ দিন বাড়বে।')) return;
+            try {
+                await runTransaction(db, async tx => {
+                    const claimRef=doc(db,'referralClaims',claimId), claimSnap=await tx.get(claimRef);
+                    if (!claimSnap.exists()) throw new Error('রেফারেল পাওয়া যায়নি।');
+                    const c=claimSnap.data();
+                    if (c.freeDaysStatus!=='pending') throw new Error('এই রেফারেলের ১৫ দিনের বোনাস আগে দেওয়া হয়েছে।');
+                    if (Date.now()-Number(c.createdAt||0) < REFERRAL_QUALIFY_DAYS*86400000) throw new Error('৭ দিন পূর্ণ হয়নি।');
+                    const oldRef=doc(db,'users',c.referrerUid), oldSnap=await tx.get(oldRef);
+                    if (!oldSnap.exists()) throw new Error('রেফারারের অ্যাকাউন্ট পাওয়া যায়নি।');
+                    const oldData=oldSnap.data(); if(oldData.status==='blocked') throw new Error('রেফারারের অ্যাকাউন্ট ব্লক করা আছে।');
+                    const base=Math.max(Date.now(),Number(oldData.expiresAt)||0);
+                    tx.update(oldRef,{status:'active',expiresAt:base+REFERRAL_FREE_DAYS*86400000});
+                    tx.update(claimRef,{status:'free_days_granted',freeDaysStatus:'granted',freeDaysGranted:REFERRAL_FREE_DAYS,freeDaysGrantedAt:Date.now(),approvedBy:currentUser.uid});
+                });
+                showOwnerMessage('রেফারারকে ১৫ দিনের অতিরিক্ত মেয়াদ দেওয়া হয়েছে।');
+                await refreshOwnerReferralClaims(); await refreshMyReferralPanel();
+            } catch(err) { console.error(err); showOwnerMessage(err.message||'১৫ দিনের বোনাস দেওয়া যায়নি।',true); }
+        };
+        window.approveReferralCashBonus = async function (claimId) {
+            if (!isOwnerAccount(currentUser, subMeta)) return;
+            if (!confirm('নতুন দোকানদারের প্রথম পেইড সাবস্ক্রিপশন পেমেন্ট নিশ্চিত করেছেন? নিশ্চিত হলে রেফারারের জন্য এককালীন ৳৫০ বোনাস পাওনা হবে।')) return;
+            try {
+                await runTransaction(db, async tx => {
+                    const claimRef=doc(db,'referralClaims',claimId), claimSnap=await tx.get(claimRef);
+                    if (!claimSnap.exists()) throw new Error('রেফারেল পাওয়া যায়নি।');
+                    const c=claimSnap.data();
+                    if (c.cashBonusStatus!=='not_eligible') throw new Error('এই রেফারেলের নগদ বোনাস আগে থেকেই প্রক্রিয়াকরণ হয়েছে।');
+                    const newRef=doc(db,'users',c.referredUid), newSnap=await tx.get(newRef);
+                    if (!newSnap.exists()) throw new Error('নতুন দোকানের অ্যাকাউন্ট পাওয়া যায়নি।');
+                    const newData=newSnap.data();
+                    if (newData.status!=='active' || Number(newData.expiresAt||0)<=Date.now()) throw new Error('প্রথম পেইড সাবস্ক্রিপশন নিশ্চিত করতে নতুন দোকানকে অ্যাডমিন প্যানেলে Active করুন।');
+                    tx.update(claimRef,{cashBonusStatus:'pending',cashBonusAmount:REFERRAL_CASH_BONUS,cashBonusApprovedAt:Date.now(),cashBonusApprovedBy:currentUser.uid});
+                });
+                showOwnerMessage('৳৫০ নগদ বোনাস পাওনা হিসেবে অনুমোদিত হয়েছে।');
+                await refreshOwnerReferralClaims(); await refreshMyReferralPanel();
+            } catch(err) { console.error(err); showOwnerMessage(err.message||'নগদ বোনাস অনুমোদন করা যায়নি।',true); }
+        };
+        window.markReferralBonusPaid = async function (claimId) {
+            if (!isOwnerAccount(currentUser, subMeta)) return;
+            if (!confirm('আপনি কি সত্যিই রেফারারকে বিকাশ/নগদে ৳৫০ পাঠিয়েছেন?')) return;
+            try {
+                const ref=doc(db,'referralClaims',claimId);
+                await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error('রেফারেল পাওয়া যায়নি।');const d=snap.data();if(d.cashBonusStatus!=='pending')throw new Error('এই বোনাস পরিশোধের জন্য প্রস্তুত নয়।');tx.update(ref,{cashBonusStatus:'paid',paidAt:Date.now(),paidBy:currentUser.uid});});
+                showOwnerMessage('৳৫০ বোনাস পরিশোধিত হিসেবে সংরক্ষণ হয়েছে।'); await refreshOwnerReferralClaims(); await refreshMyReferralPanel();
+            } catch(err) { console.error(err); showOwnerMessage(err.message||'বোনাস স্ট্যাটাস পরিবর্তন করা যায়নি।',true); }
+        };
+
         // --- Auth UI & Handlers ---
         window.switchAuthMode = function (mode) {
             uiState.authMode = mode;
@@ -2028,11 +2188,13 @@
                 tabLogin.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold bg-white text-emerald-800 shadow-sm transition';
                 tabReg.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 transition';
                 shopWrap.classList.add('hidden');
+                document.getElementById('register-referral-wrapper')?.classList.add('hidden');
                 submitBtn.textContent = 'লগইন করুন';
             } else {
                 tabReg.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold bg-white text-emerald-800 shadow-sm transition';
                 tabLogin.className = 'py-2.5 rounded-xl text-xs md:text-sm font-bold text-slate-600 transition';
                 shopWrap.classList.remove('hidden');
+                document.getElementById('register-referral-wrapper')?.classList.remove('hidden');
                 submitBtn.textContent = 'নতুন অ্যাকাউন্ট তৈরি করুন (৩০ দিন ফ্রি)';
             }
             updateAuthFieldsVisibility();
@@ -2127,21 +2289,40 @@
 
             try {
                 if (uiState.authMode === 'register') {
+                    const typedReferralCode = (document.getElementById('auth-referral-code')?.value || '').trim().toUpperCase();
                     const cred = await createUserWithEmailAndPassword(auth, authEmail, password);
                     const now = Date.now();
                     const initialLedger = getSampleData(shopNameInput);
-
-                    await setDoc(doc(db, 'users', cred.user.uid), {
-                        shopName: shopNameInput,
-                        phone: savedPhone,
-                        email: savedEmail,
-                        authEmail,
-                        status: 'trial',
-                        createdAt: now,
-                        expiresAt: now + TRIAL_DAYS * 86400000,
-                        ledger: initialLedger
+                    let referrerUid = null, referrerShopName = '';
+                    if (typedReferralCode) {
+                        try {
+                            const codeSnap = await getDoc(doc(db, 'referralCodes', typedReferralCode));
+                            if (codeSnap.exists() && codeSnap.data().uid !== cred.user.uid) {
+                                referrerUid = codeSnap.data().uid;
+                                const referrerSnap = await getDoc(doc(db, 'users', referrerUid));
+                                referrerShopName = referrerSnap.exists() ? (referrerSnap.data().shopName || referrerSnap.data().ledger?.shopName || '') : '';
+                                if (!referrerSnap.exists()) referrerUid = null;
+                            }
+                        } catch (lookupErr) { console.warn('Referral code lookup failed:', lookupErr); }
+                    }
+                    const myCode = makeReferralCode(cred.user.uid);
+                    const userRef = doc(db, 'users', cred.user.uid);
+                    const batch = writeBatch(db);
+                    batch.set(userRef, {
+                        shopName: shopNameInput, phone: savedPhone, email: savedEmail, authEmail,
+                        status: 'trial', createdAt: now, expiresAt: now + TRIAL_DAYS * 86400000,
+                        referralCode: myCode, referredBy: referrerUid, referralCodeUsed: referrerUid ? typedReferralCode : null, ledger: initialLedger
                     });
-                    showToast('অ্যাকাউন্ট তৈরি হয়েছে! ৩০ দিনের ট্রায়াল শুরু।');
+                    batch.set(doc(db, 'referralCodes', myCode), {uid: cred.user.uid, code: myCode, createdAt: now});
+                    if (referrerUid) {
+                        batch.set(doc(db, 'referralClaims', cred.user.uid), {
+                            referredUid: cred.user.uid, referredShopName: shopNameInput,
+                            referrerUid, referrerShopName, referralCode: typedReferralCode,
+                            status: 'pending', freeDaysStatus: 'pending', cashBonusStatus: 'not_eligible', createdAt: now
+                        });
+                    }
+                    await batch.commit();
+                    showToast(referrerUid ? 'অ্যাকাউন্ট তৈরি হয়েছে! রেফারেল কোড যুক্ত হয়েছে। ৩০ দিনের ট্রায়াল শুরু।' : 'অ্যাকাউন্ট তৈরি হয়েছে! ৩০ দিনের ট্রায়াল শুরু।');
                 } else {
                     await signInWithEmailAndPassword(auth, authEmail, password);
                     showToast('সফলভাবে লগইন হয়েছে');
@@ -2181,15 +2362,15 @@
             if (!snap.exists()) {
                 const now = Date.now();
                 const defaultData = getSampleData();
-                await setDoc(userRef, {
-                    shopName: defaultData.shopName,
-                    phone: '',
-                    email: currentUser.email || '',
-                    status: 'trial',
-                    createdAt: now,
-                    expiresAt: now + TRIAL_DAYS * 86400000,
-                    ledger: defaultData
+                const myCode = makeReferralCode(currentUser.uid);
+                const createBatch = writeBatch(db);
+                createBatch.set(userRef, {
+                    shopName: defaultData.shopName, phone: '', email: currentUser.email || '',
+                    status: 'trial', createdAt: now, expiresAt: now + TRIAL_DAYS * 86400000,
+                    referralCode: myCode, referredBy: null, referralCodeUsed: null, ledger: defaultData
                 });
+                createBatch.set(doc(db, 'referralCodes', myCode), {uid: currentUser.uid, code: myCode, createdAt: now});
+                await createBatch.commit();
                 appState = defaultData;
                 subMeta = {
                     status: 'trial',
@@ -2218,8 +2399,13 @@
                 };
             }
 
+            try { await ensureMyReferralCode(); } catch (refErr) { console.warn('Referral code setup pending Firestore Rules update:', refErr); }
             resetTransactionSnapshot();
             evaluateAccessScreen();
+            if (!isSubscriptionExpired()) {
+                refreshMyReferralPanel();
+                if (isOwnerAccount(currentUser, subMeta)) refreshOwnerReferralClaims();
+            }
         }
 
         function isSubscriptionExpired() {
