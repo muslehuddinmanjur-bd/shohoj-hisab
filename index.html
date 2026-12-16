@@ -1019,7 +1019,7 @@
 
         <!-- Mobile Bottom Navigation Bar (Hidden on PC) -->
         <nav class="md:hidden fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white border-t border-slate-200 px-2 py-1.5 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-            <div class="grid grid-cols-4 gap-1">
+            <div class="grid grid-cols-5 gap-1">
                 <button onclick="switchTab('home')" id="nav-home" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-emerald-700 bg-emerald-50 font-bold transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
@@ -1039,6 +1039,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
                     </svg>
                     <span class="text-xs">খরচ</span>
+                </button>
+
+                <button type="button" onclick="openSupplierPanel()" id="nav-suppliers" aria-label="পাইকার ও সরবরাহকারী" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:bg-slate-50 font-medium transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v10H3zM14 10h4l3 3v4h-7zM7 17a2 2 0 104 0m6 0a2 2 0 104 0"/>
+                    </svg>
+                    <span class="text-[10px] leading-tight">পাইকার</span>
                 </button>
 
                 <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:bg-slate-50 font-medium transition">
