@@ -590,6 +590,18 @@
                             <svg class="w-6 h-6 md:w-7 md:h-7 text-white/90" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 6-7"/></svg>
                         </div>
                     </div>
+                    <!-- Compact referral shortcut on Home; full details remain in Reports & Settings -->
+                    <section id="home-referral-card" class="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-bold text-emerald-900">🤝 বন্ধু দোকানদারকে আমন্ত্রণ করুন</p>
+                                <p class="mt-1 text-xs text-slate-600">আপনার রেফারেল কোড শেয়ার করে ১৫ দিন ফ্রি সুবিধা ও শর্তসাপেক্ষে ৳৫০ বোনাস পান।</p>
+                                <p class="mt-2 text-xs font-bold tracking-widest text-emerald-800" id="home-referral-code">লোড হচ্ছে...</p>
+                            </div>
+                            <button type="button" onclick="copyHomeReferralCode()" class="min-h-[42px] rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm">কোড কপি করুন</button>
+                        </div>
+                    </section>
+
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                         <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-emerald-100">
                             <div class="flex items-center justify-between mb-1">
@@ -2081,6 +2093,13 @@
             }
             return code;
         }
+        window.copyHomeReferralCode = async function () {
+            const code = document.getElementById('home-referral-code')?.textContent?.trim();
+            if (!code || code === 'লোড হচ্ছে...' || code === 'তৈরি হয়নি') return;
+            try { await navigator.clipboard.writeText(code); showToast('রেফারেল কোড কপি হয়েছে'); }
+            catch (e) { showToast('কোডটি কপি করা যায়নি; হাতে লিখে নিন'); }
+        };
+
         window.copyMyReferralCode = async function () {
             const code = document.getElementById('my-referral-code')?.textContent?.trim();
             if (!code || code === 'লোড হচ্ছে...') return;
@@ -2093,6 +2112,7 @@
             try {
                 const code = await ensureMyReferralCode();
                 document.getElementById('my-referral-code').textContent = code || 'তৈরি হয়নি';
+                const homeCode = document.getElementById('home-referral-code'); if (homeCode) homeCode.textContent = code || 'তৈরি হয়নি';
                 const q = query(collection(db, 'referralClaims'), where('referrerUid', '==', currentUser.uid));
                 const snap = await getDocs(q);
                 const rows = [];
