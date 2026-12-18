@@ -591,34 +591,64 @@
                         </div>
                     </div>
 
-                    <!-- Mobile Quick Action Buttons (Hidden on PC since Top Bar & Sidebar have them) -->
-                    <div class="space-y-2.5 md:hidden">
-                        <h2 class="text-sm font-bold text-slate-700 px-0.5">দ্রুত হিসাব লিখুন</h2>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="openBakiModal()" class="min-h-[54px] bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-rose-200 flex items-center justify-center gap-2 transition">
-                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                                <span class="text-sm font-bold">বাকি দিন</span>
+                    <!-- Mobile App-style Quick Actions: compact icon grid; desktop layout is unchanged -->
+                    <div class="md:hidden rounded-2xl bg-white border border-slate-100 shadow-sm p-3">
+                        <div class="grid grid-cols-4 gap-x-2 gap-y-3 text-center">
+                            <button type="button" onclick="openBakiModal()" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">📕</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">বাকি দিন</span>
                             </button>
-
-                            <button onclick="openCashModal()" class="min-h-[54px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-2xl p-3 shadow-sm shadow-emerald-200 flex items-center justify-center gap-2 transition">
-                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                                <span class="text-sm font-bold">নগদ / জমা</span>
+                            <button type="button" onclick="openCashModal()" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">💵</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">নগদ জমা</span>
                             </button>
-
-                            <button onclick="openExpenseModal()" class="col-span-2 min-h-[50px] bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white rounded-2xl p-3 shadow-sm shadow-amber-200 flex items-center justify-center gap-2 transition">
-                                <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-lg font-bold">+</span>
-                                <span class="text-sm font-bold">খরচ লিখুন</span>
+                            <button type="button" onclick="openExpenseModal()" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">🧾</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">খরচ লিখুন</span>
+                            </button>
+                            <button type="button" onclick="openSupplierPanel()" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-2xl">🚚</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">পাইকার</span>
+                            </button>
+                            <button type="button" onclick="openProductsPanel()" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-2xl">📦</span>
+                                <span id="mobile-home-inventory-label" class="text-[10px] leading-tight font-semibold text-slate-700">পণ্য ও স্টক</span>
+                            </button>
+                            <button type="button" onclick="openOwnerCashModal('owner_in')" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-2xl">📥</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">মালিক দিয়েছে</span>
+                            </button>
+                            <button type="button" onclick="openOwnerCashModal('owner_out')" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-2xl">📤</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">মালিক নিয়েছে</span>
+                            </button>
+                            <button type="button" onclick="openOwnerTransactions()" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">📒</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">মালিকের হিসাব</span>
+                            </button>
+                            <button type="button" onclick="copyHomeReferralCode()" class="min-w-0 flex flex-col items-center justify-start gap-1.5 rounded-xl py-1 active:scale-95 transition">
+                                <span class="w-10 h-10 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-2xl">🤝</span>
+                                <span class="text-[10px] leading-tight font-semibold text-slate-700">রেফার কোড</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Compact referral shortcut on Home; full details remain in Reports & Settings -->
-                    <section id="home-referral-card" class="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 shadow-sm">
+                    <!-- Compact referral details remain available below the shortcuts -->
+                    <section id="home-referral-card" class="md:hidden rounded-2xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold text-emerald-900">আপনার রেফারেল কোড</p>
+                                <p class="text-xs font-bold tracking-widest text-emerald-800" id="home-referral-code">লোড হচ্ছে...</p>
+                            </div>
+                            <button type="button" onclick="copyHomeReferralCode()" class="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white">কপি করুন</button>
+                        </div>
+                    </section>
+                    <section class="hidden md:block rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-bold text-emerald-900">🤝 বন্ধু দোকানদারকে আমন্ত্রণ করুন</p>
                                 <p class="mt-1 text-xs text-slate-600">আপনার রেফারেল কোড শেয়ার করে ১৫ দিন ফ্রি সুবিধা ও শর্তসাপেক্ষে ৳৫০ বোনাস পান।</p>
-                                <p class="mt-2 text-xs font-bold tracking-widest text-emerald-800" id="home-referral-code">লোড হচ্ছে...</p>
+                                <p class="mt-2 text-xs font-bold tracking-widest text-emerald-800" id="desk-home-referral-code">লোড হচ্ছে...</p>
                             </div>
                             <button type="button" onclick="copyHomeReferralCode()" class="min-h-[42px] rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm">কোড কপি করুন</button>
                         </div>
@@ -2741,6 +2771,7 @@
             const button = document.getElementById('home-inventory-button');
             const navLabel = document.getElementById('desk-inventory-label');
             const navIcon = document.getElementById('desk-inventory-icon');
+            const mobileInventoryLabel = document.getElementById('mobile-home-inventory-label');
             const modalTitle = document.getElementById('inventory-modal-title');
             const modalSubtitle = document.getElementById('inventory-modal-subtitle');
             const homeTitle = document.getElementById('home-inventory-title');
@@ -2748,6 +2779,7 @@
             if (button) button.setAttribute('aria-label', c.label);
             if (navLabel) navLabel.textContent = c.label;
             if (navIcon) navIcon.textContent = c.icon;
+            if (mobileInventoryLabel) mobileInventoryLabel.textContent = c.label;
             if (modalTitle) modalTitle.textContent = `${c.icon} ${c.title}`;
             if (modalSubtitle) modalSubtitle.textContent = c.subtitle;
         }
