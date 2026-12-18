@@ -580,7 +580,7 @@
 
                 <!-- ==================== SCREEN 1: HOME (হোম) ==================== -->
                 <section id="screen-home" class="space-y-5 md:space-y-6">
-                    <div id="home-welcome-panel" class="rounded-2xl px-5 py-4 md:px-6 md:py-5 text-white flex items-center justify-between gap-4">
+                    <div id="home-welcome-panel" class="hidden md:flex rounded-2xl px-5 py-4 md:px-6 md:py-5 text-white items-center justify-between gap-4">
                         <div class="relative z-10 min-w-0">
                             <p class="text-[11px] md:text-xs font-semibold tracking-wider text-white/70 mb-1">আপনার ব্যবসা, আপনার নিয়ন্ত্রণে</p>
                             <h2 class="text-lg md:text-2xl font-bold text-white leading-tight">আজকের ব্যবসার সারসংক্ষেপ</h2>
@@ -633,17 +633,7 @@
                         </div>
                     </div>
 
-                    <!-- Compact referral details remain available below the shortcuts -->
-                    <section id="home-referral-card" class="md:hidden rounded-2xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="text-[11px] font-bold text-emerald-900">আপনার রেফারেল কোড</p>
-                                <p class="text-xs font-bold tracking-widest text-emerald-800" id="home-referral-code">লোড হচ্ছে...</p>
-                            </div>
-                            <button type="button" onclick="copyHomeReferralCode()" class="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white">কপি করুন</button>
-                        </div>
-                    </section>
-                    <section class="hidden md:block rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 shadow-sm">
+<section class="hidden md:block rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-bold text-emerald-900">🤝 বন্ধু দোকানদারকে আমন্ত্রণ করুন</p>
@@ -654,6 +644,10 @@
                         </div>
                     </section>
 
+                    <div class="md:hidden pt-1 pb-0">
+                        <h2 class="text-base font-bold text-slate-800">আজকের ব্যবসার সারসংক্ষেপ</h2>
+                        <p class="mt-0.5 text-[11px] text-slate-500">আজকের নগদ জমা, বাকি ও খরচ এক নজরে</p>
+                    </div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                         <div class="bg-white p-3.5 md:p-5 rounded-2xl shadow-sm border border-emerald-100">
                             <div class="flex items-center justify-between mb-1">
@@ -2135,7 +2129,9 @@
             return code;
         }
         window.copyHomeReferralCode = async function () {
-            const code = document.getElementById('home-referral-code')?.textContent?.trim();
+            const code = (document.getElementById('home-referral-code')?.textContent ||
+                document.getElementById('desk-home-referral-code')?.textContent ||
+                document.getElementById('my-referral-code')?.textContent || '').trim();
             if (!code || code === 'লোড হচ্ছে...' || code === 'তৈরি হয়নি') return;
             try { await navigator.clipboard.writeText(code); showToast('রেফারেল কোড কপি হয়েছে'); }
             catch (e) { showToast('কোডটি কপি করা যায়নি; হাতে লিখে নিন'); }
@@ -2154,6 +2150,7 @@
                 const code = await ensureMyReferralCode();
                 document.getElementById('my-referral-code').textContent = code || 'তৈরি হয়নি';
                 const homeCode = document.getElementById('home-referral-code'); if (homeCode) homeCode.textContent = code || 'তৈরি হয়নি';
+                const deskHomeCode = document.getElementById('desk-home-referral-code'); if (deskHomeCode) deskHomeCode.textContent = code || 'তৈরি হয়নি';
                 const q = query(collection(db, 'referralClaims'), where('referrerUid', '==', currentUser.uid));
                 const snap = await getDocs(q);
                 const rows = [];
