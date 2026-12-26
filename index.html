@@ -195,8 +195,8 @@ th{background:#f5f7fc;color:#75829c}td,th{border-color:#edf0f6}.status{backgroun
 
 
 <style id="firebase-auth-styles">
-html.auth-locked body .app{visibility:hidden}
-#firebase-auth-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#edf5f1,#e8eef8)}
+html.auth-locked body .app{visibility:hidden!important;pointer-events:none!important}
+#firebase-auth-gate{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#edf5f1,#e8eef8)}
 #firebase-auth-gate[hidden]{display:none}
 .auth-card{width:min(100%,420px);background:#fff;border:1px solid #e2ebe6;border-radius:22px;padding:30px;box-shadow:0 18px 55px rgba(20,55,45,.14)}
 .auth-brand{font-size:24px;font-weight:700;color:#145548;margin:0 0 5px}
@@ -512,7 +512,7 @@ window.addEventListener('DOMContentLoaded',cmsInit);
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB638t2auEy9SBRZorfBqztih3DboyD7NU",
@@ -523,17 +523,20 @@ const firebaseConfig = {
   appId: "1:152410780481:web:81811b28b5b59c713967c0"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
 const gate = document.getElementById("firebase-auth-gate");
 const form = document.getElementById("firebase-login-form");
 const submit = document.getElementById("auth-submit");
 const errorBox = document.getElementById("auth-error");
+let unlockedThisPage = false;
 
-// প্রতিবার নতুন করে পেজ খুললে লগইন চাইবে; ব্রাউজারে আগের লগইন সেশন ধরে রাখবে না।
-await setPersistence(auth, inMemoryPersistence);
-await signOut(auth);
-
+function lockScreen() {
+  document.documentElement.classList.add("auth-locked");
+  gate.hidden = false;
+}
+function unlockScreen() {
+  gate.hidden = true;
+  document.documentElement.classList.remove("auth-locked");
+}
 function showError(message) {
   errorBox.textContent = message;
   errorBox.style.display = "block";
@@ -544,50 +547,51 @@ function friendlyError(error) {
   if (code.includes("too-many-requests")) return "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
   if (code.includes("network-request-failed")) return "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
   if (code.includes("operation-not-allowed")) return "Firebase Console-এ Email/Password sign-in চালু আছে কি না যাচাই করুন।";
-  return "লগইন করা যায়নি। ইমেইল-পাসওয়ার্ড ও Firebase সেটিংস যাচাই করুন।";
+  return "লগইন করা যায়নি। GitHub Pages-এ চালিয়ে ইন্টারনেট সংযোগ ও Firebase সেটিংস যাচাই করুন।";
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  errorBox.style.display = "none";
-  submit.disabled = true;
-  submit.textContent = "যাচাই হচ্ছে…";
-  try {
-    const email = document.getElementById("auth-email").value.trim();
-    const password = document.getElementById("auth-password").value;
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    showError(friendlyError(error));
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "লগইন করুন";
-  }
-});
+lockScreen();
+try {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  await setPersistence(auth, inMemoryPersistence);
+  // Clear any session for this page load; login must be explicitly submitted again.
+  await signOut(auth);
 
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    gate.hidden = true;
-    document.documentElement.classList.remove("auth-locked");
-    const top = document.querySelector(".top");
-    if (top && !document.getElementById("firebase-logout")) {
-      const button = document.createElement("button");
-      button.id = "firebase-logout";
-      button.type = "button";
-      button.textContent = "লগআউট";
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        try { await signOut(auth); }
-        catch (error) { alert("লগআউট করা যায়নি। আবার চেষ্টা করুন।"); button.disabled = false; }
-      });
-      top.appendChild(button);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorBox.style.display = "none";
+    submit.disabled = true;
+    submit.textContent = "যাচাই হচ্ছে…";
+    try {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      await signInWithEmailAndPassword(auth, email, password);
+      unlockedThisPage = true;
+      unlockScreen();
+      const top = document.querySelector(".top");
+      if (top && !document.getElementById("firebase-logout")) {
+        const button = document.createElement("button");
+        button.id = "firebase-logout";
+        button.type = "button";
+        button.textContent = "লগআউট";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try { await signOut(auth); } finally { unlockedThisPage = false; lockScreen(); button.remove(); }
+        });
+        top.appendChild(button);
+      }
+    } catch (error) {
+      showError(friendlyError(error));
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "লগইন করুন";
     }
-  } else {
-    document.documentElement.classList.add("auth-locked");
-    gate.hidden = false;
-    const logout = document.getElementById("firebase-logout");
-    if (logout) logout.remove();
-  }
-});
+  });
+} catch (error) {
+  showError("লগইন স্ক্রিন দেখানো হচ্ছে, কিন্তু Firebase সংযোগ চালু হয়নি। ফাইলটি GitHub Pages-এ খুলে ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+  console.error("Firebase initialization failed", error);
+}
 </script>
 
 </body></html>
