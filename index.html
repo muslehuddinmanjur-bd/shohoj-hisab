@@ -495,7 +495,7 @@ window.addEventListener('DOMContentLoaded',cmsInit);
 </script>
 
 
-<div id="firebase-auth-gate">
+<div id="firebase-auth-gate" aria-label="লগইন">
   <form class="auth-card" id="firebase-login-form">
     <h1 class="auth-brand">শিক্ষা ব্যবস্থাপনা</h1>
     <p class="auth-sub">আপনার প্রতিষ্ঠানের ম্যানেজমেন্ট প্যানেলে প্রবেশ করুন</p>
@@ -512,7 +512,7 @@ window.addEventListener('DOMContentLoaded',cmsInit);
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB638t2auEy9SBRZorfBqztih3DboyD7NU",
@@ -529,6 +529,10 @@ const gate = document.getElementById("firebase-auth-gate");
 const form = document.getElementById("firebase-login-form");
 const submit = document.getElementById("auth-submit");
 const errorBox = document.getElementById("auth-error");
+
+// প্রতিবার নতুন করে পেজ খুললে লগইন চাইবে; ব্রাউজারে আগের লগইন সেশন ধরে রাখবে না।
+await setPersistence(auth, inMemoryPersistence);
+await signOut(auth);
 
 function showError(message) {
   errorBox.textContent = message;
